@@ -3,32 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HowHow 滿額禮 - LV 精品抽獎盛典</title>
+  <title>HOWHOW 滿額禮｜LV 精品抽獎盛典</title>
   <style>
     :root {
-      --bg-dark: #09090B;
-      --bg-card: #121216;
-      --border-gold: rgba(212, 175, 55, 0.32);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --gold-primary: #D4AF37;
-      --gold-light: #F6E27A;
-      --gold-amber: #F59E0B;
-      --text-main: #FAFAFA;
-      --text-muted: #A1A1AA;
+      --bg-page: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EFEA;
+      --bg-warm-tint: #F8F4EE;
+      --text-primary: #2C2724;
+      --text-secondary: #6E655F;
+      --text-muted: #9A908A;
+      --border-light: #E6DFD6;
+      --border-accent: #C7B299;
+      --accent-espresso: #3E352F;
+      --accent-espresso-hover: #2A231F;
+      --accent-caramel: #9E7B56;
+      --accent-gold-soft: #B88E56;
+      --accent-blush: #EBDED4;
+      --success-bg: #EEF5F0;
+      --success-text: #2F6B48;
+      --success-border: #B7D4C2;
+      --warn-bg: #FDF5EB;
+      --warn-text: #9C5A1E;
+      --warn-border: #E8C9A6;
+      --danger-text: #B83A3A;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.55;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
       min-height: 100vh;
       overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.08), transparent 35%),
-        radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.06), transparent 40%);
     }
 
     #confetti-canvas {
@@ -40,20 +49,22 @@
       z-index: 40;
     }
 
+    /* 頂部公告跑馬燈 - 與主站公告列一致的溫潤可可奶茶調 */
     .marquee-bar {
-      background: linear-gradient(90deg, #17140B 0%, #261E0E 50%, #17140B 100%);
-      border-bottom: 1px solid var(--border-gold);
-      padding: 10px 0;
+      background: var(--accent-espresso);
+      color: #FAF8F5;
+      padding: 9px 0;
       overflow: hidden;
       position: sticky;
       top: 0;
       z-index: 30;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .marquee-track {
       display: flex;
       width: max-content;
-      animation: marqueeScroll 38s linear infinite;
+      animation: marqueeScroll 40s linear infinite;
     }
 
     .marquee-track:hover { animation-play-state: paused; }
@@ -62,20 +73,21 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 0 28px;
-      font-size: 0.92rem;
-      color: #FDE68A;
+      padding: 0 30px;
+      font-size: 0.88rem;
+      letter-spacing: 0.03em;
+      color: #F5EFE8;
       white-space: nowrap;
     }
 
     .marquee-badge {
-      background: rgba(212, 175, 55, 0.2);
-      border: 1px solid var(--gold-primary);
-      color: var(--gold-light);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FAF8F5;
       font-size: 0.72rem;
-      padding: 1px 7px;
+      padding: 1px 8px;
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     @keyframes marqueeScroll {
@@ -83,62 +95,141 @@
       100% { transform: translateX(-50%); }
     }
 
-    .container { max-width: 1220px; margin: 0 auto; padding: 28px 20px 80px; }
+    /* 頂部品牌導覽列 */
+    .brand-nav {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 14px 24px;
+    }
 
+    .brand-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-logo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-warm-tint);
+      border: 1px solid var(--border-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+      letter-spacing: 0.06em;
+      color: var(--accent-espresso);
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .nav-back-link {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 6px 14px;
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      background: var(--bg-page);
+      transition: all 0.2s ease;
+    }
+
+    .nav-back-link:hover {
+      border-color: var(--accent-caramel);
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 80px; }
+
+    /* Hero 標題區 - 日系雜誌留白感 */
     .hero-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
       text-align: center;
-      padding: 26px 16px 32px;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 28px;
+      padding: 36px 24px;
+      margin-bottom: 24px;
+      position: relative;
     }
 
     .brand-tag {
       display: inline-block;
-      font-size: 0.78rem;
-      letter-spacing: 0.24em;
+      font-size: 0.74rem;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: var(--gold-primary);
-      border: 1px solid var(--border-gold);
-      background: rgba(212, 175, 55, 0.08);
-      padding: 5px 16px;
+      color: var(--accent-caramel);
+      border: 1px solid var(--border-accent);
+      background: var(--bg-warm-tint);
+      padding: 4px 16px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      font-weight: 600;
     }
 
     .hero-title {
-      font-size: clamp(1.85rem, 4vw, 2.75rem);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      background: linear-gradient(135deg, #FFF8DC 0%, #D4AF37 48%, #B45309 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: clamp(1.7rem, 3.6vw, 2.45rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
       margin-bottom: 10px;
     }
 
-    .hero-subtitle { color: var(--text-muted); font-size: 0.98rem; max-width: 680px; margin: 0 auto; }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      max-width: 660px;
+      margin: 0 auto;
     }
 
-    .card-gold {
-      border-color: var(--border-gold);
-      background: linear-gradient(180deg, rgba(24, 21, 14, 0.95) 0%, rgba(18, 18, 22, 0.98) 100%);
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(44, 39, 36, 0.04);
+    }
+
+    .card-warm {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF6F0 100%);
+      border-color: var(--border-accent);
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
       font-weight: 600;
+      letter-spacing: 0.03em;
       cursor: pointer;
       border: 1px solid transparent;
       transition: all 0.2s ease;
@@ -148,53 +239,77 @@
     .btn:active:not(:disabled) { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-gold {
-      background: linear-gradient(135deg, #F6E27A 0%, #D4AF37 50%, #B45309 100%);
-      color: #09090B;
-      font-weight: 800;
-      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.32);
+    /* 主品牌深可可按鈕 */
+    .btn-primary {
+      background: var(--accent-espresso);
+      color: #FAF8F5;
+      box-shadow: 0 4px 14px rgba(62, 53, 47, 0.16);
     }
 
-    .btn-gold:hover:not(:disabled) {
-      filter: brightness(1.08);
-      box-shadow: 0 6px 24px rgba(212, 175, 55, 0.48);
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-espresso-hover);
+      box-shadow: 0 6px 18px rgba(62, 53, 47, 0.22);
+    }
+
+    /* 暖焦糖強調按鈕 */
+    .btn-caramel {
+      background: var(--accent-caramel);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(158, 123, 86, 0.2);
+    }
+
+    .btn-caramel:hover:not(:disabled) {
+      background: #8A6A48;
     }
 
     .btn-outline {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: var(--border-gold);
-      color: var(--gold-light);
+      background: var(--bg-surface);
+      border-color: var(--border-accent);
+      color: var(--accent-espresso);
     }
 
-    .btn-outline:hover:not(:disabled) { background: rgba(212, 175, 55, 0.12); }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-warm-tint);
+      border-color: var(--accent-caramel);
+    }
 
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.04);
-      border-color: var(--border-subtle);
-      color: var(--text-muted);
+      background: var(--bg-page);
+      border-color: var(--border-light);
+      color: var(--text-secondary);
     }
 
-    .btn-ghost:hover:not(:disabled) { color: var(--text-main); background: rgba(255, 255, 255, 0.08); }
-    .btn-ghost.active { border-color: var(--gold-primary); color: var(--gold-light); background: rgba(212, 175, 55, 0.14); }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
 
+    .btn-ghost.active {
+      border-color: var(--accent-espresso);
+      color: #FAF8F5;
+      background: var(--accent-espresso);
+    }
+
+    /* KPI 統計卡片 */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-gold);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
       border-radius: 14px;
       padding: 18px 20px;
     }
 
-    .kpi-label { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 6px; }
-    .kpi-value { font-size: 1.75rem; font-weight: 800; color: var(--gold-light); }
-    .kpi-sub { font-size: 0.78rem; color: #71717A; margin-top: 4px; }
+    .kpi-label { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 4px; }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; color: var(--accent-espresso); letter-spacing: 0.02em; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
 
+    /* 資料來源控制列 */
     .source-bar {
       display: flex;
       flex-wrap: wrap;
@@ -202,22 +317,22 @@
       justify-content: space-between;
       gap: 14px;
       margin-bottom: 24px;
-      padding: 16px 20px;
+      padding: 15px 20px;
       border-radius: 14px;
-      background: rgba(212, 175, 55, 0.06);
-      border: 1px solid var(--border-gold);
+      background: var(--bg-warm-tint);
+      border: 1px solid var(--border-accent);
     }
 
-    .source-info { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; }
+    .source-info { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.88rem; }
 
     .privacy-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6EE7B7;
-      font-size: 0.8rem;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      font-size: 0.78rem;
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 999px;
@@ -233,9 +348,10 @@
     }
 
     .section-title {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 700;
-      color: var(--gold-light);
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -244,61 +360,63 @@
     .filter-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .search-input {
-      background: #09090B;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
       padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
       min-width: 210px;
     }
 
-    .search-input:focus { outline: none; border-color: var(--gold-primary); }
+    .search-input:focus { outline: none; border-color: var(--accent-caramel); background: #FFFFFF; }
 
     .table-wrap {
       overflow-x: auto;
       max-height: 440px;
       overflow-y: auto;
       border-radius: 12px;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    thead { position: sticky; top: 0; background: #18181D; z-index: 5; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    thead { position: sticky; top: 0; background: var(--bg-subtle); z-index: 5; }
     th {
       text-align: left;
       padding: 12px 14px;
-      color: var(--gold-primary);
+      color: var(--accent-espresso);
       font-weight: 700;
-      border-bottom: 1px solid var(--border-gold);
+      border-bottom: 1px solid var(--border-light);
       white-space: nowrap;
     }
-    td { padding: 11px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; }
-    tbody tr:hover { background: rgba(212, 175, 55, 0.05); }
+    td { padding: 11px 14px; border-bottom: 1px solid #F2ECE4; vertical-align: middle; color: var(--text-primary); }
+    tbody tr:hover { background: var(--bg-warm-tint); }
 
     .ticket-pill {
       display: inline-block;
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid var(--border-gold);
-      color: var(--gold-light);
+      background: var(--accent-blush);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-espresso);
       font-weight: 700;
       padding: 2px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .near-pill {
       display: inline-block;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #FCD34D;
-      font-size: 0.76rem;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.74rem;
+      font-weight: 600;
       padding: 2px 8px;
-      border-radius: 6px;
+      border-radius: 999px;
       margin-left: 6px;
     }
 
-    .stage-divider { margin: 38px 0 26px; text-align: center; position: relative; }
+    .stage-divider { margin: 36px 0 24px; text-align: center; position: relative; }
     .stage-divider::before {
       content: "";
       position: absolute;
@@ -306,18 +424,18 @@
       right: 0;
       top: 50%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+      background: var(--border-light);
       z-index: 0;
     }
     .stage-divider span {
       position: relative;
       z-index: 1;
-      background: var(--bg-dark);
+      background: var(--bg-page);
       padding: 0 18px;
-      color: var(--gold-primary);
+      color: var(--accent-caramel);
       font-weight: 700;
-      letter-spacing: 0.12em;
-      font-size: 0.88rem;
+      letter-spacing: 0.14em;
+      font-size: 0.82rem;
     }
 
     .guest-lock-box {
@@ -326,10 +444,10 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px dashed var(--border-gold);
+      background: var(--bg-page);
+      border: 1px dashed var(--border-accent);
       padding: 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       margin-bottom: 20px;
     }
 
@@ -341,8 +459,8 @@
     }
 
     .guest-card {
-      background: #141418;
-      border: 1px solid var(--border-subtle);
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
       border-radius: 14px;
       padding: 18px 12px;
       text-align: center;
@@ -350,45 +468,51 @@
     }
 
     .guest-card.highlight {
-      border-color: var(--gold-amber);
-      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--accent-caramel);
+      background: var(--accent-blush);
       transform: translateY(-4px) scale(1.03);
-      box-shadow: 0 0 22px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 8px 20px rgba(158, 123, 86, 0.18);
     }
 
     .guest-card.winner {
-      border: 2px solid var(--gold-light);
-      background: linear-gradient(180deg, rgba(212, 175, 55, 0.28) 0%, rgba(24, 20, 12, 0.95) 100%);
-      transform: scale(1.05);
-      box-shadow: 0 0 28px rgba(212, 175, 55, 0.5);
+      border: 2px solid var(--accent-espresso);
+      background: linear-gradient(180deg, #F5ECE2 0%, #FFFFFF 100%);
+      transform: scale(1.04);
+      box-shadow: 0 10px 24px rgba(62, 53, 47, 0.14);
     }
 
     .guest-avatar {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #D4AF37, #78350F);
-      color: #09090B;
-      font-weight: 900;
-      font-size: 1.35rem;
+      background: var(--accent-espresso);
+      color: #FAF8F5;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: 0.04em;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
+    .guest-card.winner .guest-avatar {
+      background: var(--accent-caramel);
+      color: #FFFFFF;
+    }
+
     .draw-layout {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1.3fr 1fr;
       gap: 20px;
-      margin-top: 24px;
+      margin-top: 20px;
     }
 
     @media (max-width: 900px) { .draw-layout { grid-template-columns: 1fr; } }
 
     .slot-display {
-      background: radial-gradient(circle at center, #1F1A10 0%, #09090B 100%);
-      border: 2px solid var(--border-gold);
+      background: var(--bg-warm-tint);
+      border: 1.5px solid var(--border-accent);
       border-radius: 16px;
       padding: 28px 18px;
       text-align: center;
@@ -400,27 +524,49 @@
       justify-content: center;
     }
 
-    .slot-ticket { font-size: 1.15rem; font-weight: 800; color: var(--gold-primary); letter-spacing: 0.14em; margin-bottom: 6px; }
-    .slot-name { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 900; color: #FFFBEB; letter-spacing: 0.06em; }
-    .slot-detail { font-size: 0.88rem; color: var(--text-muted); margin-top: 8px; }
+    .slot-ticket {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent-caramel);
+      letter-spacing: 0.12em;
+      margin-bottom: 6px;
+    }
 
-    .winner-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; margin-top: 12px; }
+    .slot-name {
+      font-size: clamp(1.65rem, 3.6vw, 2.3rem);
+      font-weight: 800;
+      color: var(--accent-espresso);
+      letter-spacing: 0.05em;
+    }
+
+    .slot-detail { font-size: 0.86rem; color: var(--text-secondary); margin-top: 8px; }
+
+    .winner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
 
     .winner-item {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-gold);
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent-caramel);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(44, 39, 36, 0.55);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -431,33 +577,33 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      background: #141418;
-      border: 1px solid var(--gold-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-accent);
       border-radius: 18px;
       width: 100%;
       max-width: 640px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 24px 60px rgba(44, 39, 36, 0.22);
     }
 
     .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 0.86rem; color: var(--gold-light); margin-bottom: 6px; font-weight: 600; }
+    .form-label { display: block; font-size: 0.85rem; color: var(--text-primary); margin-bottom: 6px; font-weight: 600; }
 
     .form-control {
       width: 100%;
-      background: #09090B;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      padding: 10px 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      padding: 10px 14px;
       border-radius: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
-    .form-control:focus { outline: none; border-color: var(--gold-primary); }
-    .error-text { color: #FCA5A5; font-size: 0.84rem; margin-top: 6px; }
-    .success-text { color: #6EE7B7; font-size: 0.84rem; margin-top: 6px; }
+    .form-control:focus { outline: none; border-color: var(--accent-caramel); background: #FFFFFF; }
+    .error-text { color: var(--danger-text); font-size: 0.83rem; margin-top: 6px; font-weight: 600; }
+    .success-text { color: var(--success-text); font-size: 0.83rem; margin-top: 6px; font-weight: 600; }
 
     .shake { animation: shakeAnim 0.35s ease; }
     @keyframes shakeAnim {
@@ -470,19 +616,38 @@
 <body>
   <canvas id="confetti-canvas"></canvas>
 
+  <!-- 頂部公告跑馬燈 -->
   <div class="marquee-bar">
     <div class="marquee-track" id="marquee-track"></div>
   </div>
 
+  <!-- 品牌導覽列（與主站一致） -->
+  <nav class="brand-nav">
+    <div class="brand-nav-inner">
+      <a href="https://gieyu0912-pixel.github.io/shopforhh" class="brand-logo-group">
+        <div class="brand-monogram">HH</div>
+        <div>
+          <div class="brand-name">HOWHOW 中大尺碼質感嚴選</div>
+          <div class="brand-sub">HOWHOW SINCE 2021 · VIP 滿額禮抽獎專區</div>
+        </div>
+      </a>
+      <a href="https://gieyu0912-pixel.github.io/shopforhh" class="nav-back-link">
+        ← 返回 HOWHOW 官網首頁
+      </a>
+    </div>
+  </nav>
+
   <div class="container">
+    <!-- Hero 標題區 -->
     <header class="hero-header">
-      <div class="brand-tag">HOWHOW SINCE 2021 · VIP EVENT</div>
-      <h1 class="hero-title">HowHow 滿額禮 · LV 精品抽獎盛典</h1>
+      <div class="brand-tag">HOWHOW · EVERYDAY VIP REWARD</div>
+      <h1 class="hero-title">HowHow 滿額禮｜LV 精品抽獎盛典</h1>
       <p class="hero-subtitle">
         單筆或同客戶 ID 累計消費每滿 $1,000 即自動配發 1 張專屬抽獎券（無條件捨去），公開流水號透明驗證，全站永久啟動隱碼保護。
       </p>
     </header>
 
+    <!-- KPI 數據儀表板 -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">總參加客戶數（已歸戶）</div>
@@ -506,20 +671,22 @@
       </div>
     </section>
 
+    <!-- 資料來源控制列 -->
     <section class="source-bar">
       <div class="source-info">
         <span class="privacy-badge">🛡️ 隱碼保護永久開啟中</span>
-        <span style="color: var(--text-muted); font-size: 0.86rem;">
+        <span style="color: var(--text-secondary); font-size: 0.85rem;">
           支援 Google 試算表 4 欄位即時同步（客戶名字 / 客戶ID / 訂單編號 / 訂單金額）
         </span>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-        <button type="button" class="btn btn-gold" id="btn-open-gsheet">
+        <button type="button" class="btn btn-primary" id="btn-open-gsheet">
           🔒 連結 Google 試算表 / 同步訂單名單
         </button>
       </div>
     </section>
 
+    <!-- 公開籤筒流水號對照表 -->
     <section class="card">
       <div class="section-header">
         <div class="section-title">📋 公開籤筒流水號對照表（已歸戶）</div>
@@ -548,20 +715,21 @@
       </div>
     </section>
 
+    <!-- STEP 1：抽獎嘉賓 -->
     <div class="stage-divider">
       <span>STEP 1 · 正式開獎前儀式 · 抽出今日執抽嘉賓</span>
     </div>
 
-    <section class="card card-gold">
+    <section class="card card-warm">
       <div class="section-header">
         <div>
           <div class="section-title">👑 神秘抽獎嘉賓隨機抽出</div>
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
+          <p style="color: var(--text-secondary); font-size: 0.86rem; margin-top: 4px;">
             輸入專屬授權密碼解鎖後，從 5 位嘉賓中隨機抽出本輪執抽嘉賓（支援多輪重抽）。
           </p>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <span id="guest-lock-status" style="font-size: 0.85rem; color: #FCA5A5; font-weight: 700;">🔒 目前已上鎖</span>
+          <span id="guest-lock-status" style="font-size: 0.84rem; color: var(--danger-text); font-weight: 700;">🔒 目前已上鎖</span>
           <button type="button" class="btn btn-ghost" id="btn-relock-guest" style="display: none;">🔒 重新上鎖</button>
         </div>
       </div>
@@ -575,22 +743,23 @@
       <div class="guest-grid" id="guest-grid"></div>
 
       <div style="text-align: center; margin-top: 14px;">
-        <button type="button" class="btn btn-gold" id="btn-draw-guest" disabled style="padding: 13px 28px; font-size: 1rem;">
+        <button type="button" class="btn btn-primary" id="btn-draw-guest" disabled style="padding: 13px 30px; font-size: 0.96rem;">
           <span id="btn-draw-guest-text">🔒 請先輸入密碼解鎖嘉賓舞台</span>
         </button>
-        <div id="guest-result-banner" style="margin-top: 12px; font-size: 0.96rem; color: var(--gold-light); font-weight: 700;"></div>
+        <div id="guest-result-banner" style="margin-top: 12px; font-size: 0.94rem; color: var(--accent-caramel); font-weight: 700;"></div>
       </div>
     </section>
 
+    <!-- STEP 2：LV 滿額禮開獎機 + 永久自動儲存得獎紀錄榜 -->
     <div class="stage-divider">
-      <span>STEP 2 · 壓軸重頭戲 · LV 滿額禮幸運得主開獎</span>
+      <span>STEP 2 · 壓軸重頭戲 · LV 滿額禮幸運得主開獎與紀錄</span>
     </div>
 
     <section class="draw-layout">
-      <div class="card card-gold">
+      <div class="card card-warm">
         <div class="section-header">
           <div class="section-title">🎰 LV 滿額禮幸運開獎機</div>
-          <span id="active-guest-badge" style="font-size: 0.84rem; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 4px 10px; border-radius: 999px;">
+          <span id="active-guest-badge" style="font-size: 0.82rem; color: var(--text-secondary); border: 1px solid var(--border-light); background: var(--bg-page); padding: 4px 12px; border-radius: 999px;">
             ⏳ 等待 STEP 1 抽出執抽嘉賓
           </span>
         </div>
@@ -600,8 +769,8 @@
             <label class="form-label" for="prize-name-input">本輪抽出獎項名稱</label>
             <input type="text" class="form-control" id="prize-name-input" value="LV 精品滿額禮大獎" />
           </div>
-          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 20px; font-size: 0.9rem; color: var(--gold-light);">
-            <input type="checkbox" id="no-repeat-checkbox" checked style="width: 17px; height: 17px; accent-color: #D4AF37;" />
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 22px; font-size: 0.88rem; color: var(--text-primary); font-weight: 600;">
+            <input type="checkbox" id="no-repeat-checkbox" checked style="width: 17px; height: 17px; accent-color: #3E352F;" />
             不重複中獎（同客戶 ID 限中一次）
           </label>
         </div>
@@ -613,38 +782,51 @@
         </div>
 
         <div style="text-align: center;">
-          <button type="button" class="btn btn-gold" id="btn-main-draw" disabled style="width: 100%; padding: 15px; font-size: 1.08rem;">
+          <button type="button" class="btn btn-caramel" id="btn-main-draw" disabled style="width: 100%; padding: 15px; font-size: 1.04rem;">
             🔒 請先抽出今日執抽嘉賓
           </button>
         </div>
       </div>
 
+      <!-- 右側得獎紀錄榜（自動持久化保存 + CSV 匯出 + 一鍵複製） -->
       <div class="card">
         <div class="section-header">
-          <div class="section-title">🏆 官方得獎紀錄榜</div>
-          <button type="button" class="btn btn-outline" id="btn-copy-winners" style="padding: 6px 12px; font-size: 0.82rem;">
-            📋 複製得獎名單
-          </button>
+          <div>
+            <div class="section-title">🏆 官方得獎紀錄榜 <span id="winner-count-badge" class="ticket-pill" style="font-size: 0.75rem;">0 筆</span></div>
+            <div style="font-size: 0.76rem; color: var(--success-text); margin-top: 2px;">● 抽完自動存檔保留（重新整理不遺失）</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <button type="button" class="btn btn-outline" id="btn-copy-winners" style="padding: 6px 12px; font-size: 0.8rem;">
+              📋 複製名單
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-export-winners" style="padding: 6px 12px; font-size: 0.8rem;">
+              📥 匯出 CSV
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-clear-winners" style="padding: 6px 10px; font-size: 0.78rem;">
+              清空
+            </button>
+          </div>
         </div>
-        <p style="font-size: 0.82rem; color: var(--text-muted);">
-          所有得獎者姓名皆自動維持永久隱碼保護，可直接複製至直播公告。
+        <p style="font-size: 0.82rem; color: var(--text-secondary);">
+          每抽完一筆即自動記錄獎項、隱碼得主、客戶 ID、中獎序號、執抽嘉賓與開獎時間。
         </p>
         <div class="winner-list" id="winner-list">
-          <div style="text-align: center; color: #71717A; padding: 36px 12px; font-size: 0.9rem;">
-            尚未抽出得獎者，開獎後將即時記錄於此。
+          <div style="text-align: center; color: var(--text-muted); padding: 36px 12px; font-size: 0.88rem;">
+            尚未抽出得獎者，開獎後將自動永久記錄於此。
           </div>
         </div>
       </div>
     </section>
   </div>
 
+  <!-- 管理員密碼驗證 Modal -->
   <div class="modal-backdrop" id="admin-auth-modal">
     <div class="modal-box" style="max-width: 440px;">
       <div class="section-header">
         <div class="section-title">🔐 管理員資料來源驗證</div>
         <button type="button" class="btn btn-ghost" id="btn-close-auth-modal" style="padding: 4px 10px;">✕</button>
       </div>
-      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">
+      <p style="color: var(--text-secondary); font-size: 0.86rem; margin-bottom: 14px;">
         為防止直播期間名單遭誤改，請輸入前台管理密碼以開啟「Google 試算表連結與訂單同步設定」。
       </p>
       <div class="form-group">
@@ -654,33 +836,34 @@
       </div>
       <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
         <button type="button" class="btn btn-ghost" id="btn-cancel-auth">取消</button>
-        <button type="button" class="btn btn-gold" id="btn-submit-auth">驗證並開啟設定</button>
+        <button type="button" class="btn btn-primary" id="btn-submit-auth">驗證並開啟設定</button>
       </div>
     </div>
   </div>
 
+  <!-- Google 試算表同步 Modal -->
   <div class="modal-backdrop" id="gsheet-modal">
     <div class="modal-box">
       <div class="section-header">
         <div class="section-title">🔗 Google 試算表即時同步與名單中心</div>
         <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-ghost" id="btn-lock-admin" style="padding: 5px 10px; font-size: 0.8rem;">🔒 重新上鎖</button>
-          <button type="button" class="btn btn-ghost" id="btn-close-gsheet-modal" style="padding: 5px 10px;">✕</button>
+          <button type="button" class="btn btn-ghost" id="btn-lock-admin" style="padding: 5px 12px; font-size: 0.8rem;">🔒 重新上鎖</button>
+          <button type="button" class="btn btn-ghost" id="btn-close-gsheet-modal" style="padding: 5px 12px;">✕</button>
         </div>
       </div>
 
-      <div style="background: rgba(212, 175, 55, 0.08); border: 1px solid var(--border-gold); border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 0.85rem;">
-        <strong style="color: var(--gold-light);">📌 Google 試算表格式說明（自動依客戶 ID 歸戶累加）：</strong>
-        <ul style="margin: 6px 0 10px 18px; color: var(--text-muted);">
+      <div style="background: var(--bg-warm-tint); border: 1px solid var(--border-accent); border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 0.84rem;">
+        <strong style="color: var(--accent-espresso);">📌 Google 試算表格式說明（自動依客戶 ID 歸戶累加）：</strong>
+        <ul style="margin: 6px 0 10px 18px; color: var(--text-secondary);">
           <li>第一列標題請依序設定：<code>客戶名字</code>、<code>客戶ID</code>、<code>訂單編號</code>、<code>訂單金額</code></li>
           <li>試算表右上角「共用」需設為：<strong>知道連結的任何人（檢視者）</strong></li>
           <li>同一位客戶（相同 <code>客戶ID</code>）有多筆訂單時，系統會自動加總金額並換算總抽獎券數。</li>
         </ul>
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <a href="https://sheets.new" target="_blank" rel="noopener" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.82rem; text-decoration: none;">
+          <a href="https://sheets.new" target="_blank" rel="noopener" class="btn btn-outline" style="padding: 6px 14px; font-size: 0.8rem; text-decoration: none;">
             ➕ 建立新的 Google 試算表
           </a>
-          <button type="button" class="btn btn-ghost" id="btn-download-template" style="padding: 6px 12px; font-size: 0.82rem;">
+          <button type="button" class="btn btn-ghost" id="btn-download-template" style="padding: 6px 14px; font-size: 0.8rem;">
             📥 下載標準 4 欄位 CSV 範本
           </button>
         </div>
@@ -690,12 +873,12 @@
         <label class="form-label" for="gsheet-url-input">貼上 Google 試算表網址</label>
         <div style="display: flex; gap: 8px;">
           <input type="text" class="form-control" id="gsheet-url-input" placeholder="https://docs.google.com/spreadsheets/d/..." />
-          <button type="button" class="btn btn-gold" id="btn-sync-gsheet" style="white-space: nowrap;">🔄 立即同步</button>
+          <button type="button" class="btn btn-primary" id="btn-sync-gsheet" style="white-space: nowrap;">🔄 立即同步</button>
         </div>
         <div id="gsheet-status-msg" class="success-text"></div>
       </div>
 
-      <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 18px 0;" />
+      <hr style="border: none; border-top: 1px solid var(--border-light); margin: 18px 0;" />
 
       <div class="form-group">
         <label class="form-label" for="manual-csv-input">或直接貼上訂單資料（支援 Excel 複製貼上或 CSV，每行一筆：客戶名字, 客戶ID, 訂單編號, 訂單金額）</label>
@@ -714,7 +897,8 @@
       const ADMIN_SHEET_PWD = "howhow2021yubaomi";
       const GUEST_STAGE_PWD = "howhow2021$$$lv";
       const GUEST_LIST = ["Megan", "Ning", "PeTi", "Tsai", "Bao"];
-      const STORAGE_KEY_URL = "howhow_lv_gsheet_url_v1";
+      const STORAGE_KEY_URL = "howhow_lv_gsheet_url_v2";
+      const STORAGE_KEY_WINNERS = "howhow_lv_winners_record_v2";
 
       const DEFAULT_RAW_ORDERS = [
         { name: "林雅婷", id: "VIP-8801", orderId: "ORD-261101", amount: 12400 },
@@ -753,6 +937,22 @@
       let guestDrawCount = 0;
       let guestSpinTimer = null;
       let mainSpinTimer = null;
+
+      function saveWinnersToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY_WINNERS, JSON.stringify(winners));
+        } catch (e) {}
+      }
+
+      function loadWinnersFromStorage() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_WINNERS);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) winners = parsed;
+          }
+        } catch (e) {}
+      }
 
       function maskName(rawName) {
         if (!PERMANENT_MASK_ENABLED.value) return "***";
@@ -898,7 +1098,7 @@
         });
 
         if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:28px; color:#71717A;">查無符合條件的客戶資料</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--text-muted);">查無符合條件的客戶資料</td></tr>';
           return;
         }
 
@@ -909,7 +1109,7 @@
 
           const rangeText = c.ticketCount > 0
             ? "#" + String(c.startTicket).padStart(padLen, "0") + " ~ #" + String(c.endTicket).padStart(padLen, "0")
-            : '<span style="color:#71717A;">未滿 $1,000</span>';
+            : '<span style="color:var(--text-muted);">未滿 $1,000</span>';
 
           const ordersSummary = c.orders.map(function (o) {
             return o.orderId + " ($" + o.amount.toLocaleString() + ")";
@@ -917,13 +1117,13 @@
 
           return (
             "<tr>" +
-            '<td style="font-weight:700; color:#FFFBEB;">' + c.maskedName + "</td>" +
-            '<td style="font-family:monospace; color:var(--gold-light);">' + c.id + "</td>" +
-            '<td style="font-size:0.82rem; color:var(--text-muted); max-width:260px;">' + ordersSummary + "</td>" +
+            '<td style="font-weight:700; color:var(--text-primary);">' + c.maskedName + "</td>" +
+            '<td style="font-family:monospace; color:var(--accent-caramel); font-weight:600;">' + c.id + "</td>" +
+            '<td style="font-size:0.82rem; color:var(--text-secondary); max-width:260px;">' + ordersSummary + "</td>" +
             '<td style="font-weight:700;">$' + c.totalAmount.toLocaleString() +
             (isNear ? '<span class="near-pill">差 $' + diff + " 多 1 張</span>" : "") + "</td>" +
             '<td><span class="ticket-pill">' + c.ticketCount + " 張</span></td>" +
-            '<td style="font-family:monospace; color:var(--gold-primary); font-weight:700;">' + rangeText + "</td>" +
+            '<td style="font-family:monospace; color:var(--accent-espresso); font-weight:700;">' + rangeText + "</td>" +
             "</tr>"
           );
         }).join("");
@@ -941,8 +1141,8 @@
           return (
             '<div class="' + cls.join(" ") + '">' +
             '<div class="guest-avatar">' + name.slice(0, 2) + "</div>" +
-            '<div style="font-size:1.1rem; font-weight:800; color:#FFFBEB;">' + name + "</div>" +
-            '<div style="font-size:0.78rem; color:' + (isWinner ? "#FDE68A" : "#71717A") + '; margin-top:4px;">' +
+            '<div style="font-size:1.05rem; font-weight:700; color:var(--text-primary);">' + name + "</div>" +
+            '<div style="font-size:0.76rem; color:' + (isWinner ? "var(--accent-caramel)" : "var(--text-muted)") + '; font-weight:600; margin-top:4px;">' +
             (isWinner ? "👑 本輪執抽嘉賓" : "VIP 抽獎嘉賓") +
             "</div></div>"
           );
@@ -951,17 +1151,21 @@
 
       function renderWinnersList() {
         const listEl = document.getElementById("winner-list");
+        const countBadge = document.getElementById("winner-count-badge");
+        countBadge.textContent = winners.length + " 筆";
+
         if (winners.length === 0) {
-          listEl.innerHTML = '<div style="text-align: center; color: #71717A; padding: 36px 12px; font-size: 0.9rem;">尚未抽出得獎者，開獎後將即時記錄於此。</div>';
+          listEl.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 36px 12px; font-size: 0.88rem;">尚未抽出得獎者，開獎後將自動永久記錄於此。</div>';
           return;
         }
         listEl.innerHTML = winners.map(function (w, idx) {
+          const drawOrder = winners.length - idx;
           return (
             '<div class="winner-item"><div>' +
-            '<div style="font-size:0.76rem; color:var(--gold-primary); font-weight:700;">第 ' + (winners.length - idx) + " 抽 · " + w.prize + "（執抽：" + w.guest + "）</div>" +
-            '<div style="font-size:1.05rem; font-weight:800; color:#FFFBEB; margin:2px 0;">' + w.maskedName + ' <span style="font-size:0.84rem; color:var(--gold-light);">(' + w.customerId + ")</span></div>" +
-            '<div style="font-size:0.78rem; color:var(--text-muted);">中獎流水號：<strong>' + w.ticketNo + "</strong> · 累積 $" + w.totalAmount.toLocaleString() + "</div>" +
-            '</div><span class="ticket-pill">🎉 中獎</span></div>'
+            '<div style="font-size:0.75rem; color:var(--accent-caramel); font-weight:700;">第 ' + drawOrder + " 抽 · " + w.prize + "（執抽：" + w.guest + "）</div>" +
+            '<div style="font-size:1.02rem; font-weight:800; color:var(--text-primary); margin:2px 0;">' + w.maskedName + ' <span style="font-size:0.84rem; color:var(--text-secondary); font-weight:600;">(' + w.customerId + ")</span></div>" +
+            '<div style="font-size:0.77rem; color:var(--text-secondary);">中獎序號：<strong>' + w.ticketNo + "</strong> · 累積 $" + w.totalAmount.toLocaleString() + (w.timestamp ? " · " + w.timestamp : "") + "</div>" +
+            '</div><span class="ticket-pill">🎉 已紀錄</span></div>'
           );
         }).join("");
       }
@@ -1079,7 +1283,7 @@
           msgEl.textContent = "";
           document.getElementById("guest-password-panel").style.display = "none";
           document.getElementById("guest-lock-status").textContent = "🔓 已授權解鎖";
-          document.getElementById("guest-lock-status").style.color = "#6EE7B7";
+          document.getElementById("guest-lock-status").style.color = "var(--success-text)";
           document.getElementById("btn-relock-guest").style.display = "inline-flex";
 
           const btnDrawGuest = document.getElementById("btn-draw-guest");
@@ -1100,7 +1304,7 @@
         document.getElementById("guest-password-input").value = "";
         document.getElementById("guest-password-panel").style.display = "flex";
         document.getElementById("guest-lock-status").textContent = "🔒 目前已上鎖";
-        document.getElementById("guest-lock-status").style.color = "#FCA5A5";
+        document.getElementById("guest-lock-status").style.color = "var(--danger-text)";
         document.getElementById("btn-relock-guest").style.display = "none";
         document.getElementById("guest-result-banner").textContent = "";
 
@@ -1166,15 +1370,17 @@
 
         if (selectedGuest) {
           badge.textContent = "👑 本輪執抽嘉賓：" + selectedGuest;
-          badge.style.color = "#FDE68A";
-          badge.style.borderColor = "#D4AF37";
+          badge.style.color = "var(--accent-espresso)";
+          badge.style.background = "var(--accent-blush)";
+          badge.style.borderColor = "var(--accent-caramel)";
 
           mainBtn.disabled = false;
           mainBtn.textContent = "🎰 由 " + selectedGuest + " 立即抽出 LV 幸運得主";
         } else {
           badge.textContent = "⏳ 等待 STEP 1 抽出執抽嘉賓";
-          badge.style.color = "var(--text-muted)";
-          badge.style.borderColor = "var(--border-subtle)";
+          badge.style.color = "var(--text-secondary)";
+          badge.style.background = "var(--bg-page)";
+          badge.style.borderColor = "var(--border-light)";
 
           mainBtn.disabled = true;
           mainBtn.textContent = "🔒 請先抽出今日執抽嘉賓";
@@ -1220,6 +1426,7 @@
             const delay = step > 22 ? 110 + (step - 22) * 40 : 55;
             mainSpinTimer = setTimeout(rollStep, delay);
           } else {
+            const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             slotTicket.textContent = "🎉 中獎流水號：" + chosenTicket.ticketNo;
             slotName.textContent = chosenTicket.maskedName + " (" + chosenTicket.customerId + ")";
             slotDetail.textContent = "獎項：" + prizeName + " ｜ 累積消費 $" + chosenTicket.totalAmount.toLocaleString() + "（共 " + chosenTicket.ticketCount + " 張券）｜ 執抽：" + selectedGuest;
@@ -1230,9 +1437,11 @@
               ticketNo: chosenTicket.ticketNo,
               customerId: chosenTicket.customerId,
               maskedName: chosenTicket.maskedName,
-              totalAmount: chosenTicket.totalAmount
+              totalAmount: chosenTicket.totalAmount,
+              timestamp: nowStr
             });
 
+            saveWinnersToStorage();
             renderWinnersList();
             launchConfetti();
             syncMainDrawButtonState();
@@ -1247,17 +1456,52 @@
           alert("目前尚無得獎紀錄可複製。");
           return;
         }
-        const lines = ["🏆【HowHow 滿額禮 · LV 精品抽獎盛典】官方得獎名單"].concat(
-          winners.map(function (w, i) {
-            return (i + 1) + ". [" + w.prize + "] " + w.maskedName + " (" + w.customerId + ")｜中獎序號：" + w.ticketNo + "｜執抽嘉賓：" + w.guest;
+        const lines = ["🏆【HOWHOW 滿額禮｜LV 精品抽獎盛典】官方得獎名單"].concat(
+          winners.slice().reverse().map(function (w, i) {
+            return (i + 1) + ". [" + w.prize + "] " + w.maskedName + " (" + w.customerId + ")｜中獎序號：" + w.ticketNo + "｜執抽嘉賓：" + w.guest + (w.timestamp ? "｜時間：" + w.timestamp : "");
           })
         );
         navigator.clipboard.writeText(lines.join("\n")).then(function () {
           const btn = document.getElementById("btn-copy-winners");
           const orig = btn.textContent;
-          btn.textContent = "✅ 已複製隱碼得獎名單！";
+          btn.textContent = "✅ 已複製！";
           setTimeout(function () { btn.textContent = orig; }, 2000);
         });
+      }
+
+      function exportWinnersCSV() {
+        if (winners.length === 0) {
+          alert("目前尚無得獎紀錄可匯出。");
+          return;
+        }
+        const bom = "\uFEFF";
+        const header = "抽獎輪次,獎項名稱,得獎客戶(隱碼),客戶ID,中獎流水號,累積消費金額,執抽嘉賓,開獎時間\n";
+        const rows = winners.slice().reverse().map(function (w, i) {
+          return [
+            i + 1,
+            '"' + w.prize.replace(/"/g, '""') + '"',
+            '"' + w.maskedName + '"',
+            w.customerId,
+            w.ticketNo,
+            w.totalAmount,
+            w.guest,
+            w.timestamp || ""
+          ].join(",");
+        }).join("\n");
+
+        const blob = new Blob([bom + header + rows], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "HOWHOW滿額禮_LV抽獎得獎紀錄_" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.click();
+      }
+
+      function clearWinnersRecord() {
+        if (winners.length === 0) return;
+        if (!confirm("確定要清空目前所有已保存的得獎紀錄嗎？此動作無法復原。")) return;
+        winners = [];
+        saveWinnersToStorage();
+        renderWinnersList();
       }
 
       function launchConfetti() {
@@ -1266,8 +1510,8 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
-        const colors = ["#F6E27A", "#D4AF37", "#F59E0B", "#FFFBEB", "#FBBF24"];
-        const pieces = Array.from({ length: 95 }, function () {
+        const colors = ["#9E7B56", "#C7B299", "#3E352F", "#D9A760", "#EBDED4"];
+        const pieces = Array.from({ length: 90 }, function () {
           return {
             x: Math.random() * canvas.width,
             y: Math.random() * -canvas.height * 0.5,
@@ -1314,8 +1558,10 @@
           if (savedUrl) document.getElementById("gsheet-url-input").value = savedUrl;
         } catch (e) {}
 
+        loadWinnersFromStorage();
         rebuildCustomerPool();
         renderGuestCards(-1, null);
+        renderWinnersList();
         syncMainDrawButtonState();
 
         const filterBtns = {
@@ -1389,6 +1635,8 @@
 
         document.getElementById("btn-main-draw").addEventListener("click", triggerMainLotteryDraw);
         document.getElementById("btn-copy-winners").addEventListener("click", copyWinnersToClipboard);
+        document.getElementById("btn-export-winners").addEventListener("click", exportWinnersCSV);
+        document.getElementById("btn-clear-winners").addEventListener("click", clearWinnersRecord);
       }
 
       if (document.readyState === "loading") {
