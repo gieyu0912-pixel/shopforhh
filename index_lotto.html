@@ -881,6 +881,8 @@
       const SESSION_KEY_TOKEN = "howhow_lv_gas_token_v3";
       const STORAGE_KEY_WINNERS = "howhow_lv_winners_record_v2";
       const AUTO_SYNC_MS = 60000;
+      // Apps Script 網址可以公開（沒有 token 拿不到完整資料）；token 絕對不要寫在這裡
+      const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwfQGwT415d-f8xyeGHQIUFJKGIZFMqsCjHZAVeyUQNzQ4J7lp_1ce-1XXl2f0mmJ8kfw/exec";
       const GAS_URL_PATTERN = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
 
       const DEFAULT_RAW_ORDERS = [
@@ -1628,8 +1630,7 @@
 
       function initApp() {
         try {
-          const savedUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
-          if (savedUrl) $("gas-url-input").value = savedUrl;
+          $("gas-url-input").value = localStorage.getItem(STORAGE_KEY_GAS_URL) || DEFAULT_GAS_URL;
           localStorage.removeItem("howhow_lv_gsheet_url_v2"); // 清掉舊版存的公開試算表網址
         } catch (e) {}
         try {
