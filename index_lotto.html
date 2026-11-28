@@ -675,14 +675,17 @@
     <section class="source-bar">
       <div class="source-info">
         <span class="privacy-badge">🛡️ 隱碼保護永久開啟中</span>
-        <span style="color: var(--text-secondary); font-size: 0.85rem;">
-          支援 Google 試算表 4 欄位即時同步（客戶名字 / 客戶ID / 訂單編號 / 訂單金額）
+        <span id="list-lock-pill" class="privacy-badge">🔓 名單未鎖定</span>
+        <span id="list-fingerprint" style="color: var(--text-secondary); font-size: 0.85rem; font-family: monospace;">
+          Google 試算表透過 Apps Script 安全同步（試算表不需公開）
         </span>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 10px;">
         <button type="button" class="btn btn-primary" id="btn-open-gsheet">
-          🔒 連結 Google 試算表 / 同步訂單名單
+          🔗 同步 Google 試算表 / 匯入名單
         </button>
+        <button type="button" class="btn btn-caramel" id="btn-lock-list">🔐 鎖定名單並產生指紋</button>
+        <button type="button" class="btn btn-ghost" id="btn-unlock-list" style="display: none;">解除鎖定</button>
       </div>
     </section>
 
@@ -717,7 +720,7 @@
 
     <!-- STEP 1：抽獎嘉賓 -->
     <div class="stage-divider">
-      <span>STEP 1 · 正式開獎前儀式 · 抽出今日執抽嘉賓</span>
+      <span>STEP 1 · 正式開獎前儀式 · 抽出本輪執抽嘉賓</span>
     </div>
 
     <section class="card card-warm">
@@ -725,26 +728,19 @@
         <div>
           <div class="section-title">👑 神秘抽獎嘉賓隨機抽出</div>
           <p style="color: var(--text-secondary); font-size: 0.86rem; margin-top: 4px;">
-            輸入專屬授權密碼解鎖後，從 5 位嘉賓中隨機抽出本輪執抽嘉賓（支援多輪重抽）。
+            名單鎖定後，從 5 位嘉賓中隨機抽出本輪執抽嘉賓。每輪嘉賓只抽一次，完成該輪開獎後才能抽下一輪。
           </p>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <span id="guest-lock-status" style="font-size: 0.84rem; color: var(--danger-text); font-weight: 700;">🔒 目前已上鎖</span>
-          <button type="button" class="btn btn-ghost" id="btn-relock-guest" style="display: none;">🔒 重新上鎖</button>
+          <span id="guest-lock-status" style="font-size: 0.84rem; color: var(--danger-text); font-weight: 700;">🔒 請先鎖定名單</span>
         </div>
-      </div>
-
-      <div class="guest-lock-box" id="guest-password-panel">
-        <input type="password" class="search-input" id="guest-password-input" placeholder="請輸入嘉賓抽獎密碼..." style="min-width: 240px;" />
-        <button type="button" class="btn btn-outline" id="btn-unlock-guest">解鎖抽獎嘉賓</button>
-        <div id="guest-password-msg" class="error-text" style="width: 100%; text-align: center;"></div>
       </div>
 
       <div class="guest-grid" id="guest-grid"></div>
 
       <div style="text-align: center; margin-top: 14px;">
         <button type="button" class="btn btn-primary" id="btn-draw-guest" disabled style="padding: 13px 30px; font-size: 0.96rem;">
-          <span id="btn-draw-guest-text">🔒 請先輸入密碼解鎖嘉賓舞台</span>
+          <span id="btn-draw-guest-text">🔒 請先鎖定名單</span>
         </button>
         <div id="guest-result-banner" style="margin-top: 12px; font-size: 0.94rem; color: var(--accent-caramel); font-weight: 700;"></div>
       </div>
@@ -819,69 +815,53 @@
     </section>
   </div>
 
-  <!-- 管理員密碼驗證 Modal -->
-  <div class="modal-backdrop" id="admin-auth-modal">
-    <div class="modal-box" style="max-width: 440px;">
-      <div class="section-header">
-        <div class="section-title">🔐 管理員資料來源驗證</div>
-        <button type="button" class="btn btn-ghost" id="btn-close-auth-modal" style="padding: 4px 10px;">✕</button>
-      </div>
-      <p style="color: var(--text-secondary); font-size: 0.86rem; margin-bottom: 14px;">
-        為防止直播期間名單遭誤改，請輸入前台管理密碼以開啟「Google 試算表連結與訂單同步設定」。
-      </p>
-      <div class="form-group">
-        <label class="form-label" for="admin-password-input">管理密碼</label>
-        <input type="password" class="form-control" id="admin-password-input" placeholder="請輸入管理密碼..." />
-        <div id="admin-auth-error" class="error-text"></div>
-      </div>
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
-        <button type="button" class="btn btn-ghost" id="btn-cancel-auth">取消</button>
-        <button type="button" class="btn btn-primary" id="btn-submit-auth">驗證並開啟設定</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Google 試算表同步 Modal -->
+  <!-- 資料來源 Modal（Google Apps Script 安全中介） -->
   <div class="modal-backdrop" id="gsheet-modal">
     <div class="modal-box">
       <div class="section-header">
-        <div class="section-title">🔗 Google 試算表即時同步與名單中心</div>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-ghost" id="btn-lock-admin" style="padding: 5px 12px; font-size: 0.8rem;">🔒 重新上鎖</button>
-          <button type="button" class="btn btn-ghost" id="btn-close-gsheet-modal" style="padding: 5px 12px;">✕</button>
-        </div>
+        <div class="section-title">🔗 Google 試算表同步（Apps Script 安全中介）</div>
+        <button type="button" class="btn btn-ghost" id="btn-close-gsheet-modal" style="padding: 5px 12px;">✕</button>
       </div>
 
       <div style="background: var(--bg-warm-tint); border: 1px solid var(--border-accent); border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 0.84rem;">
-        <strong style="color: var(--accent-espresso);">📌 Google 試算表格式說明（自動依客戶 ID 歸戶累加）：</strong>
-        <ul style="margin: 6px 0 10px 18px; color: var(--text-secondary);">
-          <li>第一列標題請依序設定：<code>客戶名字</code>、<code>客戶ID</code>、<code>訂單編號</code>、<code>訂單金額</code></li>
-          <li>試算表右上角「共用」需設為：<strong>知道連結的任何人（檢視者）</strong></li>
-          <li>同一位客戶（相同 <code>客戶ID</code>）有多筆訂單時，系統會自動加總金額並換算總抽獎券數。</li>
-        </ul>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <a href="https://sheets.new" target="_blank" rel="noopener" class="btn btn-outline" style="padding: 6px 14px; font-size: 0.8rem; text-decoration: none;">
-            ➕ 建立新的 Google 試算表
-          </a>
-          <button type="button" class="btn btn-ghost" id="btn-download-template" style="padding: 6px 14px; font-size: 0.8rem;">
-            📥 下載標準 4 欄位 CSV 範本
-          </button>
+        <strong style="color: var(--accent-espresso);">📌 安全設定（只需做一次）：</strong>
+        <ol style="margin: 6px 0 10px 18px; color: var(--text-secondary);">
+          <li>試算表「共用」維持<strong>限制存取</strong>，不要開「知道連結的任何人」。</li>
+          <li>第一列標題：<code>客戶名字</code>、<code>客戶ID</code>、<code>訂單編號</code>、<code>訂單金額</code>（同一客戶 ID 自動加總）。</li>
+          <li>試算表選單「擴充功能 → Apps Script」，貼上 <code>Code.gs</code>，執行一次 <code>setupToken</code>，從「執行記錄」複製 token。</li>
+          <li>「部署 → 新增部署作業 → 網頁應用程式」：執行身分選<strong>我</strong>、存取權選<strong>所有人</strong>，複製結尾是 <code>/exec</code> 的網址。</li>
+        </ol>
+        <div style="color: var(--text-secondary); margin-bottom: 10px;">
+          姓名在 Google 伺服器端就先隱碼，訂單編號不會傳出；沒有 token 的人拿到網址也讀不到資料。token 不會寫進網頁原始碼。
         </div>
+        <button type="button" class="btn btn-ghost" id="btn-download-template" style="padding: 6px 14px; font-size: 0.8rem;">
+          📥 下載標準 4 欄位 CSV 範本
+        </button>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="gsheet-url-input">貼上 Google 試算表網址</label>
-        <div style="display: flex; gap: 8px;">
-          <input type="text" class="form-control" id="gsheet-url-input" placeholder="https://docs.google.com/spreadsheets/d/..." />
-          <button type="button" class="btn btn-primary" id="btn-sync-gsheet" style="white-space: nowrap;">🔄 立即同步</button>
-        </div>
-        <div id="gsheet-status-msg" class="success-text"></div>
+        <label class="form-label" for="gas-url-input">Apps Script 網頁應用程式網址</label>
+        <input type="url" class="form-control" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false" />
       </div>
+      <div class="form-group">
+        <label class="form-label" for="gas-token-input">存取 token</label>
+        <input type="password" class="form-control" id="gas-token-input" placeholder="貼上 setupToken 產生的 token" autocomplete="off" spellcheck="false" />
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.84rem; color: var(--text-primary); margin: 6px 0 12px;">
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+          <input type="checkbox" id="gas-remember-token" /> 這個分頁記住 token（關閉分頁即清除）
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+          <input type="checkbox" id="gas-auto-sync" /> 每 60 秒自動同步（鎖定名單後停止）
+        </label>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-sync-gsheet">🔄 立即同步</button>
+      <div id="gsheet-status-msg" class="success-text"></div>
 
       <hr style="border: none; border-top: 1px solid var(--border-light); margin: 18px 0;" />
 
       <div class="form-group">
-        <label class="form-label" for="manual-csv-input">或直接貼上訂單資料（支援 Excel 複製貼上或 CSV，每行一筆：客戶名字, 客戶ID, 訂單編號, 訂單金額）</label>
+        <label class="form-label" for="manual-csv-input">備用：直接貼上訂單資料（CSV 或從 Excel 複製，每行一筆：客戶名字, 客戶ID, 訂單編號, 訂單金額）</label>
         <textarea class="form-control" id="manual-csv-input" rows="5" placeholder="林雅婷, VIP-8801, ORD-20261101, 5200&#10;林雅婷, VIP-8801, ORD-20261108, 7000"></textarea>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
           <button type="button" class="btn btn-outline" id="btn-apply-manual">套用貼上資料</button>
@@ -893,12 +873,15 @@
 
   <script>
     (function () {
-      const PERMANENT_MASK_ENABLED = Object.freeze({ value: true });
-      const ADMIN_SHEET_PWD = "howhow2021yubaomi";
-      const GUEST_STAGE_PWD = "howhow2021$$$lv";
+      "use strict";
+
+      // ⚠️ 這個檔案是公開的：不要在這裡放任何密碼、token、試算表網址。
       const GUEST_LIST = ["Megan", "Ning", "PeTi", "Tsai", "Bao"];
-      const STORAGE_KEY_URL = "howhow_lv_gsheet_url_v2";
+      const STORAGE_KEY_GAS_URL = "howhow_lv_gas_url_v3";
+      const SESSION_KEY_TOKEN = "howhow_lv_gas_token_v3";
       const STORAGE_KEY_WINNERS = "howhow_lv_winners_record_v2";
+      const AUTO_SYNC_MS = 60000;
+      const GAS_URL_PATTERN = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
 
       const DEFAULT_RAW_ORDERS = [
         { name: "林雅婷", id: "VIP-8801", orderId: "ORD-261101", amount: 12400 },
@@ -931,17 +914,31 @@
       let searchKeyword = "";
       let dataSourceLabel = "內建 20 筆範例名單";
 
-      let isAdminUnlocked = false;
-      let isGuestStageUnlocked = false;
+      let isListLocked = false;
+      let listFingerprint = "";
       let selectedGuest = null;
-      let guestDrawCount = 0;
+      let roundCount = 0;
+      let isGuestSpinning = false;
+      let isMainSpinning = false;
+      let isSyncing = false;
       let guestSpinTimer = null;
       let mainSpinTimer = null;
+      let autoSyncTimer = null;
+
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+
+      function shortFp(fp) {
+        return fp ? fp.slice(0, 16).toUpperCase().match(/.{4}/g).join("-") : "";
+      }
 
       function saveWinnersToStorage() {
-        try {
-          localStorage.setItem(STORAGE_KEY_WINNERS, JSON.stringify(winners));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY_WINNERS, JSON.stringify(winners)); } catch (e) {}
       }
 
       function loadWinnersFromStorage() {
@@ -954,8 +951,8 @@
         } catch (e) {}
       }
 
+      // 隱碼（重複套用結果不變，Apps Script 傳來的已隱碼姓名也能安全再跑一次）
       function maskName(rawName) {
-        if (!PERMANENT_MASK_ENABLED.value) return "***";
         const name = String(rawName || "").trim();
         if (!name) return "貴賓*";
         if (name.length === 1) return name + "*";
@@ -968,18 +965,23 @@
         if (!Array.isArray(rawOrders) || rawOrders.length === 0) {
           rawOrders = DEFAULT_RAW_ORDERS.slice();
         }
-        const map = new Map();
-        rawOrders.forEach(function (row, idx) {
-          const cid = String(row.id || ("CUST-" + (idx + 1))).trim();
-          const cname = String(row.name || "貴賓").trim();
-          const oid = String(row.orderId || ("ORD-" + (idx + 1))).trim();
-          const amt = Math.max(0, Number(String(row.amount || 0).replace(/[^0-9.-]/g, "")) || 0);
+        // 真名一進來就隱碼，記憶體裡不保留原始姓名
+        rawOrders = rawOrders.map(function (row, idx) {
+          return {
+            name: maskName(row.name),
+            id: String(row.id || ("CUST-" + (idx + 1))).trim(),
+            orderId: String(row.orderId || ("ORD-" + (idx + 1))).trim(),
+            amount: row.amount
+          };
+        });
 
-          if (!map.has(cid)) {
-            map.set(cid, {
-              id: cid,
-              rawName: cname,
-              maskedName: maskName(cname),
+        const map = new Map();
+        rawOrders.forEach(function (row) {
+          const amt = Math.max(0, Number(String(row.amount || 0).replace(/[^0-9.-]/g, "")) || 0);
+          if (!map.has(row.id)) {
+            map.set(row.id, {
+              id: row.id,
+              maskedName: row.name,
               orders: [],
               totalAmount: 0,
               ticketCount: 0,
@@ -987,8 +989,8 @@
               endTicket: null
             });
           }
-          const entry = map.get(cid);
-          entry.orders.push({ orderId: oid, amount: amt });
+          const entry = map.get(row.id);
+          entry.orders.push({ orderId: row.orderId, amount: amt });
           entry.totalAmount += amt;
         });
 
@@ -1002,14 +1004,12 @@
             cust.startTicket = cursor;
             cust.endTicket = cursor + cust.ticketCount - 1;
             for (let i = 0; i < cust.ticketCount; i++) {
-              const ticketNo = "#" + String(cursor + i).padStart(3, "0");
               ticketPool.push({
-                ticketNo: ticketNo,
+                ticketNo: "#" + String(cursor + i).padStart(3, "0"),
                 customerId: cust.id,
                 maskedName: cust.maskedName,
                 totalAmount: cust.totalAmount,
-                ticketCount: cust.ticketCount,
-                orders: cust.orders
+                ticketCount: cust.ticketCount
               });
             }
             cursor += cust.ticketCount;
@@ -1027,47 +1027,41 @@
         const totalTickets = ticketPool.length;
         const padLen = Math.max(3, String(totalTickets).length);
 
-        document.getElementById("kpi-total-customers").textContent = totalCust + " 位";
-        document.getElementById("kpi-eligible-customers").textContent = eligibleCust + " 位";
-        document.getElementById("kpi-total-tickets").textContent = totalTickets + " 張";
-        document.getElementById("kpi-ticket-range").textContent =
+        $("kpi-total-customers").textContent = totalCust + " 位";
+        $("kpi-eligible-customers").textContent = eligibleCust + " 位";
+        $("kpi-total-tickets").textContent = totalTickets + " 張";
+        $("kpi-ticket-range").textContent =
           totalTickets > 0
             ? "#" + String(1).padStart(padLen, "0") + " ~ #" + String(totalTickets).padStart(padLen, "0")
             : "尚無抽獎券";
-        document.getElementById("kpi-data-source").textContent = "資料來源：" + dataSourceLabel;
+        $("kpi-data-source").textContent = "資料來源：" + dataSourceLabel;
       }
 
       function renderMarquee() {
-        const track = document.getElementById("marquee-track");
         const items = [];
 
-        const topHolders = aggregatedCustomers
+        aggregatedCustomers
           .filter(function (c) { return c.ticketCount >= 3; })
           .sort(function (a, b) { return b.ticketCount - a.ticketCount; })
-          .slice(0, 6);
+          .slice(0, 6)
+          .forEach(function (c) {
+            items.push(
+              '<span class="marquee-item"><span class="marquee-badge">🔥 豪氣投入</span>客戶 <strong>' +
+              escapeHtml(c.maskedName) + " (" + escapeHtml(c.id) + ")</strong> 累積 $" + c.totalAmount.toLocaleString() +
+              "，一口氣投入 <strong>" + c.ticketCount + " 張</strong> 抽獎券進入籤筒！</span>"
+            );
+          });
 
-        topHolders.forEach(function (c) {
-          items.push(
-            '<span class="marquee-item"><span class="marquee-badge">🔥 豪氣投入</span>客戶 <strong>' +
-            c.maskedName + " (" + c.id + ")</strong> 累積 $" + c.totalAmount.toLocaleString() +
-            "，一口氣投入 <strong>" + c.ticketCount + " 張</strong> 抽獎券進入籤筒！</span>"
-          );
-        });
-
-        const nearCustomers = aggregatedCustomers.filter(function (c) {
-          const rem = c.totalAmount % 1000;
-          return rem >= 700 && rem <= 999;
-        });
-
-        nearCustomers.forEach(function (c) {
-          const diff = 1000 - (c.totalAmount % 1000);
-          const nextTicket = c.ticketCount + 1;
-          items.push(
-            '<span class="marquee-item"><span class="marquee-badge">⚡ 差一點加碼</span>客戶 <strong>' +
-            c.maskedName + " (" + c.id + ")</strong> 目前 $" + c.totalAmount.toLocaleString() +
-            "（已拿 " + c.ticketCount + " 張），只差 <strong>$" + diff + "</strong> 就能再拿第 " + nextTicket + " 張！</span>"
-          );
-        });
+        aggregatedCustomers
+          .filter(function (c) { const rem = c.totalAmount % 1000; return rem >= 700 && rem <= 999; })
+          .forEach(function (c) {
+            const diff = 1000 - (c.totalAmount % 1000);
+            items.push(
+              '<span class="marquee-item"><span class="marquee-badge">⚡ 差一點加碼</span>客戶 <strong>' +
+              escapeHtml(c.maskedName) + " (" + escapeHtml(c.id) + ")</strong> 目前 $" + c.totalAmount.toLocaleString() +
+              "（已拿 " + c.ticketCount + " 張），只差 <strong>$" + diff + "</strong> 就能再拿第 " + (c.ticketCount + 1) + " 張！</span>"
+            );
+          });
 
         items.push(
           '<span class="marquee-item"><span class="marquee-badge">🎰 籤筒戰況</span>目前籤筒已累積 <strong>' +
@@ -1075,11 +1069,11 @@
         );
 
         const html = items.join("");
-        track.innerHTML = html + html;
+        $("marquee-track").innerHTML = html + html;
       }
 
       function renderCustomerTable() {
-        const tbody = document.getElementById("customer-table-body");
+        const tbody = $("customer-table-body");
         const padLen = Math.max(3, String(ticketPool.length).length);
 
         const filtered = aggregatedCustomers.filter(function (c) {
@@ -1105,23 +1099,20 @@
         tbody.innerHTML = filtered.map(function (c) {
           const rem = c.totalAmount % 1000;
           const isNear = rem >= 700 && rem <= 999;
-          const diff = 1000 - rem;
-
           const rangeText = c.ticketCount > 0
             ? "#" + String(c.startTicket).padStart(padLen, "0") + " ~ #" + String(c.endTicket).padStart(padLen, "0")
             : '<span style="color:var(--text-muted);">未滿 $1,000</span>';
-
           const ordersSummary = c.orders.map(function (o) {
-            return o.orderId + " ($" + o.amount.toLocaleString() + ")";
+            return escapeHtml(o.orderId) + " ($" + o.amount.toLocaleString() + ")";
           }).join("、");
 
           return (
             "<tr>" +
-            '<td style="font-weight:700; color:var(--text-primary);">' + c.maskedName + "</td>" +
-            '<td style="font-family:monospace; color:var(--accent-caramel); font-weight:600;">' + c.id + "</td>" +
+            '<td style="font-weight:700; color:var(--text-primary);">' + escapeHtml(c.maskedName) + "</td>" +
+            '<td style="font-family:monospace; color:var(--accent-caramel); font-weight:600;">' + escapeHtml(c.id) + "</td>" +
             '<td style="font-size:0.82rem; color:var(--text-secondary); max-width:260px;">' + ordersSummary + "</td>" +
             '<td style="font-weight:700;">$' + c.totalAmount.toLocaleString() +
-            (isNear ? '<span class="near-pill">差 $' + diff + " 多 1 張</span>" : "") + "</td>" +
+            (isNear ? '<span class="near-pill">差 $' + (1000 - rem) + " 多 1 張</span>" : "") + "</td>" +
             '<td><span class="ticket-pill">' + c.ticketCount + " 張</span></td>" +
             '<td style="font-family:monospace; color:var(--accent-espresso); font-weight:700;">' + rangeText + "</td>" +
             "</tr>"
@@ -1130,18 +1121,15 @@
       }
 
       function renderGuestCards(highlightIndex, winnerName) {
-        const grid = document.getElementById("guest-grid");
-        grid.innerHTML = GUEST_LIST.map(function (name, idx) {
-          const isHighlight = idx === highlightIndex;
+        $("guest-grid").innerHTML = GUEST_LIST.map(function (name, idx) {
           const isWinner = winnerName === name;
           const cls = ["guest-card"];
-          if (isHighlight) cls.push("highlight");
+          if (idx === highlightIndex) cls.push("highlight");
           if (isWinner) cls.push("winner");
-
           return (
             '<div class="' + cls.join(" ") + '">' +
-            '<div class="guest-avatar">' + name.slice(0, 2) + "</div>" +
-            '<div style="font-size:1.05rem; font-weight:700; color:var(--text-primary);">' + name + "</div>" +
+            '<div class="guest-avatar">' + escapeHtml(name.slice(0, 2)) + "</div>" +
+            '<div style="font-size:1.05rem; font-weight:700; color:var(--text-primary);">' + escapeHtml(name) + "</div>" +
             '<div style="font-size:0.76rem; color:' + (isWinner ? "var(--accent-caramel)" : "var(--text-muted)") + '; font-weight:600; margin-top:4px;">' +
             (isWinner ? "👑 本輪執抽嘉賓" : "VIP 抽獎嘉賓") +
             "</div></div>"
@@ -1150,68 +1138,58 @@
       }
 
       function renderWinnersList() {
-        const listEl = document.getElementById("winner-list");
-        const countBadge = document.getElementById("winner-count-badge");
-        countBadge.textContent = winners.length + " 筆";
+        const listEl = $("winner-list");
+        $("winner-count-badge").textContent = winners.length + " 筆";
 
         if (winners.length === 0) {
-          listEl.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 36px 12px; font-size: 0.88rem;">尚未抽出得獎者，開獎後將自動永久記錄於此。</div>';
+          listEl.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 36px 12px; font-size: 0.88rem;">尚未抽出得獎者，開獎後將自動記錄於此。</div>';
           return;
         }
         listEl.innerHTML = winners.map(function (w, idx) {
-          const drawOrder = winners.length - idx;
           return (
             '<div class="winner-item"><div>' +
-            '<div style="font-size:0.75rem; color:var(--accent-caramel); font-weight:700;">第 ' + drawOrder + " 抽 · " + w.prize + "（執抽：" + w.guest + "）</div>" +
-            '<div style="font-size:1.02rem; font-weight:800; color:var(--text-primary); margin:2px 0;">' + w.maskedName + ' <span style="font-size:0.84rem; color:var(--text-secondary); font-weight:600;">(' + w.customerId + ")</span></div>" +
-            '<div style="font-size:0.77rem; color:var(--text-secondary);">中獎序號：<strong>' + w.ticketNo + "</strong> · 累積 $" + w.totalAmount.toLocaleString() + (w.timestamp ? " · " + w.timestamp : "") + "</div>" +
+            '<div style="font-size:0.75rem; color:var(--accent-caramel); font-weight:700;">第 ' + (winners.length - idx) + " 抽 · " + escapeHtml(w.prize) + "（執抽：" + escapeHtml(w.guest) + "）</div>" +
+            '<div style="font-size:1.02rem; font-weight:800; color:var(--text-primary); margin:2px 0;">' + escapeHtml(w.maskedName) + ' <span style="font-size:0.84rem; color:var(--text-secondary); font-weight:600;">(' + escapeHtml(w.customerId) + ")</span></div>" +
+            '<div style="font-size:0.77rem; color:var(--text-secondary);">中獎序號：<strong>' + escapeHtml(w.ticketNo) + "</strong>" + (w.timestamp ? " · " + escapeHtml(w.timestamp) : "") +
+            (w.listFp ? '<br>名單指紋：<span style="font-family:monospace;">' + escapeHtml(shortFp(w.listFp)) + "</span>" : "") + "</div>" +
             '</div><span class="ticket-pill">🎉 已紀錄</span></div>'
           );
         }).join("");
       }
 
-      function openAdminFlow() {
-        if (isAdminUnlocked) {
-          openModal("gsheet-modal");
-          return;
+      // ---------- CSV 解析（支援引號、欄位內逗號、千分位金額） ----------
+      function splitCSVLine(line, delim) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (line[i + 1] === '"') { cur += '"'; i++; } else { inQuotes = false; }
+            } else {
+              cur += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delim) {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
         }
-        document.getElementById("admin-password-input").value = "";
-        document.getElementById("admin-auth-error").textContent = "";
-        openModal("admin-auth-modal");
-        setTimeout(function () { document.getElementById("admin-password-input").focus(); }, 60);
-      }
-
-      function verifyAdminPassword() {
-        const input = document.getElementById("admin-password-input");
-        const err = document.getElementById("admin-auth-error");
-        if (input.value === ADMIN_SHEET_PWD) {
-          isAdminUnlocked = true;
-          closeModal("admin-auth-modal");
-          openModal("gsheet-modal");
-        } else {
-          err.textContent = "❌ 管理密碼錯誤，請重新輸入！";
-          input.classList.remove("shake");
-          void input.offsetWidth;
-          input.classList.add("shake");
-        }
-      }
-
-      function extractSheetId(url) {
-        const match = String(url || "").match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-        return match ? match[1] : null;
+        out.push(cur.trim());
+        return out;
       }
 
       function parseCSVText(text) {
-        const lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-        if (lines.length === 0) return [];
+        const lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
         const parsed = [];
         lines.forEach(function (line, idx) {
-          const delimiter = line.indexOf("\t") !== -1 ? "\t" : ",";
-          const cols = line.split(delimiter).map(function (c) { return c.replace(/^"|"$/g, "").trim(); });
+          const cols = splitCSVLine(line, line.indexOf("\t") !== -1 ? "\t" : ",");
           if (cols.length < 2) return;
-          if (idx === 0 && (cols[0].indexOf("名字") !== -1 || cols[0].indexOf("姓名") !== -1 || cols[1].toLowerCase().indexOf("id") !== -1)) {
-            return;
-          }
+          if (idx === 0 && (cols[0].indexOf("名字") !== -1 || cols[0].indexOf("姓名") !== -1 || cols[1].toLowerCase().indexOf("id") !== -1)) return;
           if (cols.length >= 4) {
             parsed.push({ name: cols[0], id: cols[1], orderId: cols[2], amount: cols[3] });
           } else if (cols.length === 3) {
@@ -1223,177 +1201,267 @@
         return parsed;
       }
 
-      async function syncGoogleSheet() {
-        const urlInput = document.getElementById("gsheet-url-input");
-        const statusEl = document.getElementById("gsheet-status-msg");
-        const url = urlInput.value.trim();
-        const sheetId = extractSheetId(url);
-
-        if (!sheetId) {
-          statusEl.className = "error-text";
-          statusEl.textContent = "❌ 無法辨識 Google 試算表 ID，請確認貼上完整的 spreadsheets/d/... 網址。";
-          return;
-        }
-
-        statusEl.className = "success-text";
-        statusEl.textContent = "⏳ 正在連線 Google 試算表抓取最新訂單...";
-
-        try {
-          const csvUrl = "https://docs.google.com/spreadsheets/d/" + sheetId + "/gviz/tq?tqx=out:csv";
-          const res = await fetch(csvUrl);
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const csvText = await res.text();
-          const orders = parseCSVText(csvText);
-          if (orders.length === 0) throw new Error("試算表內沒有有效訂單資料");
-
-          rawOrders = orders;
-          dataSourceLabel = "Google 試算表即時同步（" + new Date().toLocaleTimeString() + "）";
-          try { localStorage.setItem(STORAGE_KEY_URL, url); } catch (e) {}
-          rebuildCustomerPool();
-
-          statusEl.className = "success-text";
-          statusEl.textContent = "✅ 同步成功！已載入 " + orders.length + " 筆原始訂單，歸戶為 " + aggregatedCustomers.length + " 位客戶（共 " + ticketPool.length + " 張券）。";
-        } catch (err) {
-          statusEl.className = "error-text";
-          statusEl.textContent = "❌ 同步失敗：請確認該 Google 試算表已開啟「知道連結的任何人（檢視者）」權限，或改用下方貼上資料。";
-        }
-      }
-
       function downloadCSVTemplate() {
-        const bom = "\uFEFF";
         const content =
           "客戶名字,客戶ID,訂單編號,訂單金額\n" +
           "林雅婷,VIP-8801,ORD-20261101,5200\n" +
           "林雅婷,VIP-8801,ORD-20261108,7200\n" +
           "陳冠宇,VIP-8802,ORD-20261102,2850\n" +
           "王怡君,VIP-8803,ORD-20261103,6500\n";
-        const blob = new Blob([bom + content], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob(["﻿" + content], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "HowHow滿額禮_Google試算表標準範本.csv";
         a.click();
       }
 
-      function unlockGuestStage() {
-        const pwdInput = document.getElementById("guest-password-input");
-        const msgEl = document.getElementById("guest-password-msg");
+      // ---------- Google Apps Script 同步 ----------
+      const GAS_ERRORS = {
+        unauthorized: "token 不正確。",
+        too_many_attempts: "錯誤次數太多，Apps Script 已暫停 10 分鐘。",
+        token_not_set: "Apps Script 還沒執行 setupToken。",
+        header_not_found: "試算表找不到標題列（客戶名字／客戶ID／訂單金額）。",
+        sheet_not_found: "找不到 Code.gs 裡指定的工作表。",
+        server_error: "Apps Script 執行出錯，請到 Apps Script「執行項目」查看。",
+        empty: "試算表裡沒有有效訂單。"
+      };
 
-        if (pwdInput.value === GUEST_STAGE_PWD) {
-          isGuestStageUnlocked = true;
-          msgEl.textContent = "";
-          document.getElementById("guest-password-panel").style.display = "none";
-          document.getElementById("guest-lock-status").textContent = "🔓 已授權解鎖";
-          document.getElementById("guest-lock-status").style.color = "var(--success-text)";
-          document.getElementById("btn-relock-guest").style.display = "inline-flex";
+      function setStatus(ok, msg) {
+        const el = $("gsheet-status-msg");
+        el.className = ok ? "success-text" : "error-text";
+        el.textContent = msg;
+      }
 
-          const btnDrawGuest = document.getElementById("btn-draw-guest");
-          btnDrawGuest.disabled = false;
-          document.getElementById("btn-draw-guest-text").textContent = "🎰 隨機抽出今日執抽嘉賓";
-        } else {
-          msgEl.textContent = "❌ 嘉賓舞台密碼錯誤，請重新輸入！";
-          pwdInput.classList.remove("shake");
-          void pwdInput.offsetWidth;
-          pwdInput.classList.add("shake");
+      function rememberToken(token) {
+        try {
+          if ($("gas-remember-token").checked) sessionStorage.setItem(SESSION_KEY_TOKEN, token);
+          else sessionStorage.removeItem(SESSION_KEY_TOKEN);
+        } catch (e) {}
+      }
+
+      async function syncFromAppsScript(silent) {
+        if (isListLocked) {
+          if (!silent) setStatus(false, "🔐 名單已鎖定。要更新名單，請先解除鎖定。");
+          return;
+        }
+        if (isSyncing) return;
+
+        const url = $("gas-url-input").value.trim();
+        const token = $("gas-token-input").value.trim();
+        if (!GAS_URL_PATTERN.test(url)) {
+          setStatus(false, "❌ 網址格式不對，應為 https://script.google.com/macros/s/.../exec");
+          return;
+        }
+        if (!token) {
+          setStatus(false, "❌ 請貼上存取 token。");
+          return;
+        }
+
+        isSyncing = true;
+        if (!silent) setStatus(true, "⏳ 正在透過 Apps Script 讀取試算表...");
+
+        try {
+          // 不設定 Content-Type → 瀏覽器以 text/plain 送出，屬於簡單請求，不會觸發 CORS 預檢
+          const res = await fetch(url, {
+            method: "POST",
+            body: JSON.stringify({ token: token }),
+            redirect: "follow",
+            cache: "no-store",
+            credentials: "omit"
+          });
+          if (!res.ok) throw new Error("http_" + res.status);
+          const data = await res.json();
+          if (!data || data.ok !== true) throw new Error((data && data.error) || "bad_response");
+          if (!Array.isArray(data.customers) || data.customers.length === 0) throw new Error("empty");
+          if (isListLocked) return; // 讀取途中被鎖定，就不覆蓋名單
+
+          rawOrders = data.customers.map(function (c, i) {
+            return {
+              name: String(c.n || ""),
+              id: String(c.id || ("CUST-" + (i + 1))),
+              orderId: "共 " + (Number(c.orders) || 1) + " 筆訂單",
+              amount: Number(c.amt) || 0
+            };
+          });
+          dataSourceLabel = "Google 試算表（Apps Script）· " + new Date().toLocaleTimeString();
+          try { localStorage.setItem(STORAGE_KEY_GAS_URL, url); } catch (e) {}
+          rememberToken(token);
+          rebuildCustomerPool();
+          setStatus(true, "✅ 同步成功：" + (data.orderRows || rawOrders.length) + " 筆訂單，歸戶為 " +
+            aggregatedCustomers.length + " 位客戶，共 " + ticketPool.length + " 張券（" + new Date().toLocaleTimeString() + "）。");
+        } catch (err) {
+          const code = String((err && err.message) || "");
+          setStatus(false, "❌ 同步失敗：" + (GAS_ERRORS[code] || "無法連線 Apps Script，請確認網址正確、部署存取權設為「所有人」。"));
+        } finally {
+          isSyncing = false;
         }
       }
 
-      function relockGuestStage() {
-        clearTimeout(guestSpinTimer);
-        isGuestStageUnlocked = false;
-        selectedGuest = null;
-        document.getElementById("guest-password-input").value = "";
-        document.getElementById("guest-password-panel").style.display = "flex";
-        document.getElementById("guest-lock-status").textContent = "🔒 目前已上鎖";
-        document.getElementById("guest-lock-status").style.color = "var(--danger-text)";
-        document.getElementById("btn-relock-guest").style.display = "none";
-        document.getElementById("guest-result-banner").textContent = "";
+      function updateAutoSync() {
+        clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+        if ($("gas-auto-sync").checked && !isListLocked) {
+          autoSyncTimer = setInterval(function () { syncFromAppsScript(true); }, AUTO_SYNC_MS);
+        }
+      }
 
-        const btnDrawGuest = document.getElementById("btn-draw-guest");
-        btnDrawGuest.disabled = true;
-        document.getElementById("btn-draw-guest-text").textContent = "🔒 請先輸入密碼解鎖嘉賓舞台";
+      // ---------- 名單鎖定與指紋 ----------
+      // 指紋內容 = 依籤號順序的「客戶ID|隱碼姓名|金額|券號區間」，任何人重算都會得到同一串
+      function canonicalListText() {
+        return aggregatedCustomers.map(function (c) {
+          return [c.id, c.maskedName, c.totalAmount, c.ticketCount > 0 ? c.startTicket + "-" + c.endTicket : "0"].join("|");
+        }).join("\n");
+      }
+
+      async function computeFingerprint() {
+        if (!(window.crypto && window.crypto.subtle)) return "";
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalListText()));
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }
+
+      async function lockList() {
+        if (isListLocked || isSyncing) return;
+        if (ticketPool.length === 0) { alert("籤筒內沒有抽獎券，無法鎖定。"); return; }
+        if (dataSourceLabel.indexOf("範例") !== -1 && !confirm("目前是內建範例名單，確定要用範例名單鎖定嗎？")) return;
+        const fp = await computeFingerprint();
+        if (!fp) { alert("這個瀏覽器無法計算 SHA-256，請用 https 網址或新版 Chrome / Safari 開啟。"); return; }
+        isListLocked = true;
+        listFingerprint = fp;
+        updateAutoSync();
+        updateLockUI();
+      }
+
+      function unlockList() {
+        if (!isListLocked || isGuestSpinning || isMainSpinning) return;
+        if (!confirm("解除鎖定後名單可以再變更，指紋也會跟著改變。已抽出的得獎紀錄會保留，並標示當時的名單指紋。確定解除？")) return;
+        isListLocked = false;
+        listFingerprint = "";
+        selectedGuest = null;
         renderGuestCards(-1, null);
+        $("guest-result-banner").textContent = "";
+        updateAutoSync();
+        updateLockUI();
+      }
+
+      function updateLockUI() {
+        const pill = $("list-lock-pill");
+        const fpEl = $("list-fingerprint");
+        if (isListLocked) {
+          pill.textContent = "🔐 名單已鎖定";
+          fpEl.textContent = "名單指紋 SHA-256：" + shortFp(listFingerprint);
+          fpEl.title = listFingerprint;
+        } else {
+          pill.textContent = "🔓 名單未鎖定";
+          fpEl.textContent = "Google 試算表透過 Apps Script 安全同步（試算表不需公開）";
+          fpEl.title = "";
+        }
+        $("btn-lock-list").style.display = isListLocked ? "none" : "inline-flex";
+        $("btn-unlock-list").style.display = isListLocked ? "inline-flex" : "none";
+        ["btn-sync-gsheet", "btn-apply-manual", "btn-restore-default", "gas-url-input", "manual-csv-input"].forEach(function (id) {
+          $(id).disabled = isListLocked;
+        });
+        updateGuestStageUI();
         syncMainDrawButtonState();
       }
 
-      function secureRandomInt(max) {
-        if (window.crypto && window.crypto.getRandomValues) {
-          const arr = new Uint32Array(1);
-          window.crypto.getRandomValues(arr);
-          return arr[0] % max;
+      // ---------- STEP 1：執抽嘉賓（每輪只抽一次） ----------
+      function updateGuestStageUI() {
+        const status = $("guest-lock-status");
+        const btn = $("btn-draw-guest");
+        const text = $("btn-draw-guest-text");
+
+        if (!isListLocked) {
+          status.textContent = "🔒 請先鎖定名單";
+          status.style.color = "var(--danger-text)";
+          btn.disabled = true;
+          text.textContent = "🔒 請先鎖定名單";
+          return;
         }
-        return Math.floor(Math.random() * max);
+        status.textContent = "🔓 名單已鎖定";
+        status.style.color = "var(--success-text)";
+        if (isGuestSpinning) { btn.disabled = true; return; }
+        if (selectedGuest) {
+          btn.disabled = true;
+          text.textContent = "✅ 本輪嘉賓：" + selectedGuest + "（完成開獎後可抽下一輪）";
+        } else {
+          btn.disabled = isMainSpinning;
+          text.textContent = "🎰 隨機抽出第 " + (roundCount + 1) + " 輪執抽嘉賓";
+        }
+      }
+
+      function secureRandomInt(max) {
+        // 拒絕取樣，避免取餘數造成的極微小偏差
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / max) * max;
+        do { window.crypto.getRandomValues(arr); } while (arr[0] >= limit);
+        return arr[0] % max;
       }
 
       function triggerGuestDraw() {
-        if (!isGuestStageUnlocked) return;
+        if (!isListLocked || selectedGuest || isGuestSpinning || isMainSpinning) return;
+        isGuestSpinning = true;
         clearTimeout(guestSpinTimer);
+        updateGuestStageUI();
+        syncMainDrawButtonState();
 
-        const btnText = document.getElementById("btn-draw-guest-text");
-        const banner = document.getElementById("guest-result-banner");
-        const mainBtn = document.getElementById("btn-main-draw");
-
-        btnText.textContent = "⚡ 正在隨機抽選執抽嘉賓中...";
-        banner.textContent = "燈光掃描中，即將揭曉本輪執抽嘉賓...";
-        mainBtn.disabled = true;
-        mainBtn.textContent = "⏳ 正在重新抽出執抽嘉賓...";
+        $("btn-draw-guest-text").textContent = "⚡ 正在隨機抽選執抽嘉賓中...";
+        $("guest-result-banner").textContent = "燈光掃描中，即將揭曉本輪執抽嘉賓...";
 
         const finalIdx = secureRandomInt(GUEST_LIST.length);
-        const totalSteps = 22 + finalIdx;
+        const totalSteps = 20 + finalIdx; // 最後一格燈光剛好停在抽中的嘉賓
         let step = 0;
 
         function nextStep() {
-          const currentIdx = step % GUEST_LIST.length;
-          renderGuestCards(currentIdx, null);
+          renderGuestCards(step % GUEST_LIST.length, null);
           step++;
-
           if (step <= totalSteps) {
             const delay = step > totalSteps - 6 ? 130 + (step - (totalSteps - 6)) * 45 : 65;
             guestSpinTimer = setTimeout(nextStep, delay);
           } else {
+            isGuestSpinning = false;
             selectedGuest = GUEST_LIST[finalIdx];
-            guestDrawCount += 1;
             renderGuestCards(-1, selectedGuest);
-
-            btnText.textContent = "🔄 重新抽出執抽嘉賓（已完成第 " + guestDrawCount + " 抽）";
-            banner.textContent = "🎉 恭喜！本輪執抽嘉賓為「" + selectedGuest + "」，下方 LV 滿額禮開獎機已同步解鎖！";
+            $("guest-result-banner").textContent = "🎉 第 " + (roundCount + 1) + " 輪執抽嘉賓為「" + selectedGuest + "」，下方開獎機已解鎖！";
             launchConfetti();
+            updateGuestStageUI();
             syncMainDrawButtonState();
           }
         }
-
         nextStep();
       }
 
+      // ---------- STEP 2：主獎開獎 ----------
+      function setGuestBadge(active, text) {
+        const badge = $("active-guest-badge");
+        badge.textContent = text;
+        badge.style.color = active ? "var(--accent-espresso)" : "var(--text-secondary)";
+        badge.style.background = active ? "var(--accent-blush)" : "var(--bg-page)";
+        badge.style.borderColor = active ? "var(--accent-caramel)" : "var(--border-light)";
+      }
+
       function syncMainDrawButtonState() {
-        const mainBtn = document.getElementById("btn-main-draw");
-        const badge = document.getElementById("active-guest-badge");
-
-        if (selectedGuest) {
-          badge.textContent = "👑 本輪執抽嘉賓：" + selectedGuest;
-          badge.style.color = "var(--accent-espresso)";
-          badge.style.background = "var(--accent-blush)";
-          badge.style.borderColor = "var(--accent-caramel)";
-
-          mainBtn.disabled = false;
-          mainBtn.textContent = "🎰 由 " + selectedGuest + " 立即抽出 LV 幸運得主";
-        } else {
-          badge.textContent = "⏳ 等待 STEP 1 抽出執抽嘉賓";
-          badge.style.color = "var(--text-secondary)";
-          badge.style.background = "var(--bg-page)";
-          badge.style.borderColor = "var(--border-light)";
-
+        const mainBtn = $("btn-main-draw");
+        if (isMainSpinning) { mainBtn.disabled = true; return; }
+        if (!isListLocked) {
+          setGuestBadge(false, "🔒 等待鎖定名單");
           mainBtn.disabled = true;
-          mainBtn.textContent = "🔒 請先抽出今日執抽嘉賓";
+          mainBtn.textContent = "🔒 請先鎖定名單";
+        } else if (selectedGuest && !isGuestSpinning) {
+          setGuestBadge(true, "👑 本輪執抽嘉賓：" + selectedGuest);
+          mainBtn.disabled = false;
+          mainBtn.textContent = "🎰 由 " + selectedGuest + " 立即抽出幸運得主";
+        } else {
+          setGuestBadge(false, "⏳ 等待 STEP 1 抽出執抽嘉賓");
+          mainBtn.disabled = true;
+          mainBtn.textContent = isGuestSpinning ? "⏳ 正在抽出執抽嘉賓..." : "🔒 請先抽出本輪執抽嘉賓";
         }
       }
 
       function triggerMainLotteryDraw() {
-        if (!selectedGuest) return;
-        clearTimeout(mainSpinTimer);
+        if (!isListLocked || !selectedGuest || isMainSpinning || isGuestSpinning) return;
 
-        const noRepeat = document.getElementById("no-repeat-checkbox").checked;
+        const noRepeat = $("no-repeat-checkbox").checked;
         const wonIds = new Set(winners.map(function (w) { return w.customerId; }));
-
         const availableTickets = noRepeat
           ? ticketPool.filter(function (t) { return !wonIds.has(t.customerId); })
           : ticketPool;
@@ -1403,14 +1471,19 @@
           return;
         }
 
-        const mainBtn = document.getElementById("btn-main-draw");
-        const slotTicket = document.getElementById("slot-ticket");
-        const slotName = document.getElementById("slot-name");
-        const slotDetail = document.getElementById("slot-detail");
-        const prizeName = document.getElementById("prize-name-input").value.trim() || "LV 精品滿額禮大獎";
+        isMainSpinning = true;
+        clearTimeout(mainSpinTimer);
+        const guest = selectedGuest;
+        const fp = listFingerprint;
+        const mainBtn = $("btn-main-draw");
+        const slotTicket = $("slot-ticket");
+        const slotName = $("slot-name");
+        const slotDetail = $("slot-detail");
+        const prizeName = $("prize-name-input").value.trim() || "LV 精品滿額禮大獎";
 
         mainBtn.disabled = true;
         mainBtn.textContent = "🎰 籤筒高速滾動開獎中...";
+        updateGuestStageUI();
 
         const chosenTicket = availableTickets[secureRandomInt(availableTickets.length)];
         const totalSteps = 30;
@@ -1421,48 +1494,61 @@
             const rnd = availableTickets[secureRandomInt(availableTickets.length)];
             slotTicket.textContent = "抽獎流水號 " + rnd.ticketNo;
             slotName.textContent = rnd.maskedName + " (" + rnd.customerId + ")";
-            slotDetail.textContent = "執抽嘉賓：" + selectedGuest + " · 正在抽出「" + prizeName + "」...";
+            slotDetail.textContent = "執抽嘉賓：" + guest + " · 正在抽出「" + prizeName + "」...";
             step++;
-            const delay = step > 22 ? 110 + (step - 22) * 40 : 55;
-            mainSpinTimer = setTimeout(rollStep, delay);
+            mainSpinTimer = setTimeout(rollStep, step > 22 ? 110 + (step - 22) * 40 : 55);
           } else {
-            const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const nowStr = new Date().toLocaleString([], { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
             slotTicket.textContent = "🎉 中獎流水號：" + chosenTicket.ticketNo;
             slotName.textContent = chosenTicket.maskedName + " (" + chosenTicket.customerId + ")";
-            slotDetail.textContent = "獎項：" + prizeName + " ｜ 累積消費 $" + chosenTicket.totalAmount.toLocaleString() + "（共 " + chosenTicket.ticketCount + " 張券）｜ 執抽：" + selectedGuest;
+            slotDetail.textContent = "獎項：" + prizeName + " ｜ 共 " + chosenTicket.ticketCount + " 張券 ｜ 執抽：" + guest;
 
             winners.unshift({
               prize: prizeName,
-              guest: selectedGuest,
+              guest: guest,
               ticketNo: chosenTicket.ticketNo,
               customerId: chosenTicket.customerId,
               maskedName: chosenTicket.maskedName,
               totalAmount: chosenTicket.totalAmount,
-              timestamp: nowStr
+              timestamp: nowStr,
+              listFp: fp
             });
-
             saveWinnersToStorage();
             renderWinnersList();
             launchConfetti();
+
+            // 這一輪結束：嘉賓重置，下一輪要重新抽嘉賓（不能沿用、也不能重抽本輪）
+            isMainSpinning = false;
+            roundCount += 1;
+            selectedGuest = null;
+            renderGuestCards(-1, null);
+            $("guest-result-banner").textContent = "第 " + roundCount + " 輪完成（執抽：" + guest + "）。下一輪請重新抽出執抽嘉賓。";
+            updateGuestStageUI();
             syncMainDrawButtonState();
+            mainBtn.textContent = "✅ 本輪已開獎 · 請抽下一輪嘉賓";
           }
         }
-
         rollStep();
       }
 
+      // ---------- 得獎紀錄 ----------
+      function csvCell(value) {
+        let s = String(value == null ? "" : value);
+        if (/^[=+\-@]/.test(s)) s = "'" + s; // 防止 Excel 公式注入
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
       function copyWinnersToClipboard() {
-        if (winners.length === 0) {
-          alert("目前尚無得獎紀錄可複製。");
-          return;
-        }
+        if (winners.length === 0) { alert("目前尚無得獎紀錄可複製。"); return; }
         const lines = ["🏆【HOWHOW 滿額禮｜LV 精品抽獎盛典】官方得獎名單"].concat(
           winners.slice().reverse().map(function (w, i) {
-            return (i + 1) + ". [" + w.prize + "] " + w.maskedName + " (" + w.customerId + ")｜中獎序號：" + w.ticketNo + "｜執抽嘉賓：" + w.guest + (w.timestamp ? "｜時間：" + w.timestamp : "");
+            return (i + 1) + ". [" + w.prize + "] " + w.maskedName + " (" + w.customerId + ")｜中獎序號：" + w.ticketNo +
+              "｜執抽嘉賓：" + w.guest + (w.timestamp ? "｜時間：" + w.timestamp : "") +
+              (w.listFp ? "｜名單指紋：" + shortFp(w.listFp) : "");
           })
         );
         navigator.clipboard.writeText(lines.join("\n")).then(function () {
-          const btn = document.getElementById("btn-copy-winners");
+          const btn = $("btn-copy-winners");
           const orig = btn.textContent;
           btn.textContent = "✅ 已複製！";
           setTimeout(function () { btn.textContent = orig; }, 2000);
@@ -1470,26 +1556,13 @@
       }
 
       function exportWinnersCSV() {
-        if (winners.length === 0) {
-          alert("目前尚無得獎紀錄可匯出。");
-          return;
-        }
-        const bom = "\uFEFF";
-        const header = "抽獎輪次,獎項名稱,得獎客戶(隱碼),客戶ID,中獎流水號,累積消費金額,執抽嘉賓,開獎時間\n";
+        if (winners.length === 0) { alert("目前尚無得獎紀錄可匯出。"); return; }
+        const header = "抽獎輪次,獎項名稱,得獎客戶(隱碼),客戶ID,中獎流水號,執抽嘉賓,開獎時間,名單指紋(SHA-256)\n";
         const rows = winners.slice().reverse().map(function (w, i) {
-          return [
-            i + 1,
-            '"' + w.prize.replace(/"/g, '""') + '"',
-            '"' + w.maskedName + '"',
-            w.customerId,
-            w.ticketNo,
-            w.totalAmount,
-            w.guest,
-            w.timestamp || ""
-          ].join(",");
+          return [i + 1, csvCell(w.prize), csvCell(w.maskedName), csvCell(w.customerId), csvCell(w.ticketNo),
+            csvCell(w.guest), csvCell(w.timestamp || ""), csvCell(w.listFp || "")].join(",");
         }).join("\n");
-
-        const blob = new Blob([bom + header + rows], { type: "text/csv;charset=utf-8;" });
+        const blob = new Blob(["﻿" + header + rows], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "HOWHOW滿額禮_LV抽獎得獎紀錄_" + new Date().toISOString().slice(0, 10) + ".csv";
@@ -1498,7 +1571,8 @@
 
       function clearWinnersRecord() {
         if (winners.length === 0) return;
-        if (!confirm("確定要清空目前所有已保存的得獎紀錄嗎？此動作無法復原。")) return;
+        const ans = prompt("清空後無法復原。請先匯出 CSV 備份。\n確定要清空，請輸入「清空」兩個字：");
+        if (ans !== "清空") return;
         winners = [];
         saveWinnersToStorage();
         renderWinnersList();
@@ -1554,89 +1628,78 @@
 
       function initApp() {
         try {
-          const savedUrl = localStorage.getItem(STORAGE_KEY_URL);
-          if (savedUrl) document.getElementById("gsheet-url-input").value = savedUrl;
+          const savedUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+          if (savedUrl) $("gas-url-input").value = savedUrl;
+          localStorage.removeItem("howhow_lv_gsheet_url_v2"); // 清掉舊版存的公開試算表網址
+        } catch (e) {}
+        try {
+          const savedToken = sessionStorage.getItem(SESSION_KEY_TOKEN);
+          if (savedToken) { $("gas-token-input").value = savedToken; $("gas-remember-token").checked = true; }
         } catch (e) {}
 
         loadWinnersFromStorage();
         rebuildCustomerPool();
         renderGuestCards(-1, null);
         renderWinnersList();
-        syncMainDrawButtonState();
+        updateLockUI();
 
-        const filterBtns = {
-          all: document.getElementById("filter-all"),
-          eligible: document.getElementById("filter-eligible"),
-          near: document.getElementById("filter-near")
-        };
-
+        const filterBtns = { all: $("filter-all"), eligible: $("filter-eligible"), near: $("filter-near") };
         Object.keys(filterBtns).forEach(function (key) {
-          const btn = filterBtns[key];
-          btn.addEventListener("click", function () {
+          filterBtns[key].addEventListener("click", function () {
             currentFilter = key;
             Object.keys(filterBtns).forEach(function (k) { filterBtns[k].classList.remove("active"); });
-            btn.classList.add("active");
+            filterBtns[key].classList.add("active");
             renderCustomerTable();
           });
         });
-
-        document.getElementById("search-input").addEventListener("input", function (e) {
+        $("search-input").addEventListener("input", function (e) {
           searchKeyword = e.target.value.trim();
           renderCustomerTable();
         });
 
-        document.getElementById("btn-open-gsheet").addEventListener("click", openAdminFlow);
-        document.getElementById("btn-submit-auth").addEventListener("click", verifyAdminPassword);
-        document.getElementById("admin-password-input").addEventListener("keydown", function (e) {
-          if (e.key === "Enter") verifyAdminPassword();
+        $("btn-open-gsheet").addEventListener("click", function () { openModal("gsheet-modal"); });
+        $("btn-close-gsheet-modal").addEventListener("click", function () { closeModal("gsheet-modal"); });
+        $("btn-sync-gsheet").addEventListener("click", function () { syncFromAppsScript(false); });
+        $("gas-token-input").addEventListener("keydown", function (e) { if (e.key === "Enter") syncFromAppsScript(false); });
+        $("gas-remember-token").addEventListener("change", function () {
+          if (!this.checked) { try { sessionStorage.removeItem(SESSION_KEY_TOKEN); } catch (e) {} }
         });
-        document.getElementById("btn-close-auth-modal").addEventListener("click", function () { closeModal("admin-auth-modal"); });
-        document.getElementById("btn-cancel-auth").addEventListener("click", function () { closeModal("admin-auth-modal"); });
-
-        document.getElementById("btn-close-gsheet-modal").addEventListener("click", function () { closeModal("gsheet-modal"); });
-        document.getElementById("btn-lock-admin").addEventListener("click", function () {
-          isAdminUnlocked = false;
-          closeModal("gsheet-modal");
+        $("gas-auto-sync").addEventListener("change", function () {
+          updateAutoSync();
+          if (this.checked) syncFromAppsScript(false);
         });
-        document.getElementById("btn-sync-gsheet").addEventListener("click", syncGoogleSheet);
-        document.getElementById("btn-download-template").addEventListener("click", downloadCSVTemplate);
+        $("btn-download-template").addEventListener("click", downloadCSVTemplate);
 
-        document.getElementById("btn-apply-manual").addEventListener("click", function () {
-          const text = document.getElementById("manual-csv-input").value;
-          const orders = parseCSVText(text);
-          const statusEl = document.getElementById("gsheet-status-msg");
+        $("btn-apply-manual").addEventListener("click", function () {
+          if (isListLocked) return;
+          const textarea = $("manual-csv-input");
+          const orders = parseCSVText(textarea.value);
           if (orders.length === 0) {
-            statusEl.className = "error-text";
-            statusEl.textContent = "❌ 貼上的資料格式無效，請確認每行包含：客戶名字, 客戶ID, 訂單編號, 訂單金額";
+            setStatus(false, "❌ 貼上的資料格式無效，請確認每行包含：客戶名字, 客戶ID, 訂單編號, 訂單金額");
             return;
           }
           rawOrders = orders;
           dataSourceLabel = "手動匯入名單（" + orders.length + " 筆訂單）";
           rebuildCustomerPool();
-          statusEl.className = "success-text";
-          statusEl.textContent = "✅ 已套用 " + orders.length + " 筆訂單，歸戶為 " + aggregatedCustomers.length + " 位客戶（共 " + ticketPool.length + " 張券）！";
+          textarea.value = ""; // 不在畫面上留下真名
+          setStatus(true, "✅ 已套用 " + orders.length + " 筆訂單，歸戶為 " + aggregatedCustomers.length + " 位客戶（共 " + ticketPool.length + " 張券）！");
         });
 
-        document.getElementById("btn-restore-default").addEventListener("click", function () {
+        $("btn-restore-default").addEventListener("click", function () {
+          if (isListLocked) return;
           rawOrders = DEFAULT_RAW_ORDERS.slice();
           dataSourceLabel = "內建 20 筆範例名單";
           rebuildCustomerPool();
-          const statusEl = document.getElementById("gsheet-status-msg");
-          statusEl.className = "success-text";
-          statusEl.textContent = "✅ 已恢復內建 20 筆範例客戶名單（78 張抽獎券）。";
+          setStatus(true, "✅ 已恢復內建 20 筆範例客戶名單（" + ticketPool.length + " 張抽獎券）。");
         });
 
-        document.getElementById("btn-unlock-guest").addEventListener("click", unlockGuestStage);
-        document.getElementById("guest-password-input").addEventListener("keydown", function (e) {
-          if (e.key === "Enter") unlockGuestStage();
-        });
-        document.getElementById("btn-relock-guest").addEventListener("click", relockGuestStage);
-        document.getElementById("btn-draw-guest").addEventListener("click", triggerGuestDraw);
-
-        document.getElementById("btn-main-draw").addEventListener("click", triggerMainLotteryDraw);
-        document.getElementById("btn-copy-winners").addEventListener("click", copyWinnersToClipboard);
-        document.getElementById("btn-export-winners").addEventListener("click", exportWinnersCSV);
-        document.getElementById("btn-clear-winners").addEventListener("click", clearWinnersRecord);
+        $("btn-lock-list").addEventListener("click", lockList);
+        $("btn-unlock-list").addEventListener("click", unlockList);
+        $("btn-draw-guest").addEventListener("click", triggerGuestDraw);
+        $("btn-main-draw").addEventListener("click", triggerMainLotteryDraw);
+        $("btn-copy-winners").addEventListener("click", copyWinnersToClipboard);
+        $("btn-export-winners").addEventListener("click", exportWinnersCSV);
+        $("btn-clear-winners").addEventListener("click", clearWinnersRecord);
       }
 
       if (document.readyState === "loading") {
