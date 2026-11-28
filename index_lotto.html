@@ -998,13 +998,11 @@
       }
 
       function parseCSVText(text) {
-        const lines = text.split(/
-?
-/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
         if (lines.length === 0) return [];
         const parsed = [];
         lines.forEach(function (line, idx) {
-          const delimiter = line.indexOf("	") !== -1 ? "	" : ",";
+          const delimiter = line.indexOf("\t") !== -1 ? "\t" : ",";
           const cols = line.split(delimiter).map(function (c) { return c.replace(/^"|"$/g, "").trim(); });
           if (cols.length < 2) return;
           if (idx === 0 && (cols[0].indexOf("名字") !== -1 || cols[0].indexOf("姓名") !== -1 || cols[1].toLowerCase().indexOf("id") !== -1)) {
@@ -1058,18 +1056,13 @@
       }
 
       function downloadCSVTemplate() {
-        const bom = "﻿";
+        const bom = "\uFEFF";
         const content =
-          "客戶名字,客戶ID,訂單編號,訂單金額
-" +
-          "林雅婷,VIP-8801,ORD-20261101,5200
-" +
-          "林雅婷,VIP-8801,ORD-20261108,7200
-" +
-          "陳冠宇,VIP-8802,ORD-20261102,2850
-" +
-          "王怡君,VIP-8803,ORD-20261103,6500
-";
+          "客戶名字,客戶ID,訂單編號,訂單金額\n" +
+          "林雅婷,VIP-8801,ORD-20261101,5200\n" +
+          "林雅婷,VIP-8801,ORD-20261108,7200\n" +
+          "陳冠宇,VIP-8802,ORD-20261102,2850\n" +
+          "王怡君,VIP-8803,ORD-20261103,6500\n";
         const blob = new Blob([bom + content], { type: "text/csv;charset=utf-8;" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -1259,8 +1252,7 @@
             return (i + 1) + ". [" + w.prize + "] " + w.maskedName + " (" + w.customerId + ")｜中獎序號：" + w.ticketNo + "｜執抽嘉賓：" + w.guest;
           })
         );
-        navigator.clipboard.writeText(lines.join("
-")).then(function () {
+        navigator.clipboard.writeText(lines.join("\n")).then(function () {
           const btn = document.getElementById("btn-copy-winners");
           const orig = btn.textContent;
           btn.textContent = "✅ 已複製隱碼得獎名單！";
