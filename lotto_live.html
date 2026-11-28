@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HowHow 滿額禮｜LV 抽獎即時戰況</title>
+  <meta name="description" content="每滿 $1,000 送 1 張 LV 抽獎券，即時查看籤筒戰況與自己的券號。" />
+  <style>
+    :root {
+      --bg-page: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-warm-tint: #F8F4EE;
+      --text-primary: #2C2724;
+      --text-secondary: #6E655F;
+      --text-muted: #9A908A;
+      --border-light: #E6DFD6;
+      --border-accent: #C7B299;
+      --accent-espresso: #3E352F;
+      --accent-caramel: #9E7B56;
+      --accent-blush: #EBDED4;
+      --success-text: #2F6B48;
+      --warn-bg: #FDF5EB;
+      --warn-text: #9C5A1E;
+      --danger-text: #B83A3A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    .hero { text-align: center; padding: 18px 0 22px; }
+    .brand { font-size: 0.72rem; letter-spacing: 0.22em; color: var(--accent-caramel); font-weight: 700; }
+    .hero h1 { font-size: 1.6rem; font-weight: 800; color: var(--accent-espresso); margin: 6px 0 8px; line-height: 1.3; }
+    .rule {
+      display: inline-block; background: var(--accent-espresso); color: #fff;
+      padding: 7px 16px; border-radius: 999px; font-size: 0.9rem; font-weight: 700;
+    }
+    .countdown { margin-top: 12px; font-size: 0.9rem; color: var(--warn-text); font-weight: 700; }
+
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 14px;
+      padding: 14px 8px; text-align: center;
+    }
+    .kpi-value { font-size: 1.6rem; font-weight: 800; color: var(--accent-espresso); line-height: 1.2; }
+    .kpi-label { font-size: 0.74rem; color: var(--text-secondary); margin-top: 4px; }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: 16px;
+      padding: 18px 16px; margin-bottom: 16px;
+    }
+    .card-warm { background: var(--bg-warm-tint); border-color: var(--border-accent); }
+    .card h2 { font-size: 1.05rem; font-weight: 800; color: var(--accent-espresso); margin-bottom: 4px; }
+    .card .sub { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px; }
+
+    .search { display: flex; gap: 8px; }
+    .search input {
+      flex: 1; min-width: 0; font-size: 1rem; padding: 12px 14px;
+      border: 1px solid var(--border-accent); border-radius: 12px; background: #fff; color: var(--text-primary);
+    }
+    .search input:focus { outline: 2px solid var(--accent-caramel); outline-offset: 1px; }
+    .btn {
+      border: none; border-radius: 12px; padding: 12px 18px; font-size: 0.95rem; font-weight: 700;
+      background: var(--accent-espresso); color: #fff; cursor: pointer; white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .result { margin-top: 12px; }
+    .result-item {
+      background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 12px 14px; margin-top: 8px;
+    }
+    .result-name { font-weight: 800; font-size: 1.05rem; }
+    .result-line { font-size: 0.9rem; color: var(--text-secondary); margin-top: 2px; }
+    .result-line strong { color: var(--accent-espresso); }
+    .msg { margin-top: 10px; font-size: 0.86rem; }
+    .msg.err { color: var(--danger-text); }
+
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 2px; border-bottom: 1px dashed var(--border-light); font-size: 0.94rem;
+    }
+    .row:last-child { border-bottom: none; }
+    .rank { color: var(--accent-caramel); font-weight: 800; width: 28px; display: inline-block; }
+    .pill {
+      background: var(--accent-blush); color: var(--accent-espresso); border-radius: 999px;
+      padding: 2px 10px; font-size: 0.82rem; font-weight: 700; white-space: nowrap;
+    }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .empty { color: var(--text-muted); font-size: 0.88rem; text-align: center; padding: 10px 0; }
+
+    .foot { text-align: center; font-size: 0.76rem; color: var(--text-muted); margin-top: 8px; }
+    .foot button {
+      background: none; border: 1px solid var(--border-light); color: var(--text-secondary);
+      border-radius: 999px; padding: 4px 12px; font-size: 0.76rem; cursor: pointer; margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="brand">HOWHOW · EVERYDAY VIP REWARD</div>
+      <h1>HowHow 滿額禮<br />LV 精品抽獎即時戰況</h1>
+      <span class="rule">🎟️ 每滿 $1,000 送 1 張抽獎券</span>
+      <div class="countdown" id="countdown" hidden></div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-value" id="kpi-tickets">–</div><div class="kpi-label">籤筒總券數</div></div>
+      <div class="kpi"><div class="kpi-value" id="kpi-eligible">–</div><div class="kpi-label">已有券人數</div></div>
+      <div class="kpi"><div class="kpi-value" id="kpi-participants">–</div><div class="kpi-label">參加人數</div></div>
+    </section>
+
+    <section class="card card-warm">
+      <h2>🔍 查我的抽獎券</h2>
+      <p class="sub">輸入下單手機或訂單編號，查看目前券數與券號。</p>
+      <form class="search" id="lookup-form">
+        <input type="text" id="lookup-input" inputmode="numeric" autocomplete="tel" placeholder="例：0912345678 或 20261385" />
+        <button type="submit" class="btn" id="lookup-btn">查詢</button>
+      </form>
+      <div class="result" id="lookup-result"></div>
+    </section>
+
+    <section class="card">
+      <h2>⚡ 差一點就多一張</h2>
+      <p class="sub">再加一點點，就能多拿一張抽獎券！</p>
+      <div id="near-list"><div class="empty">載入中…</div></div>
+    </section>
+
+    <section class="card">
+      <h2>🏆 券數排行</h2>
+      <p class="sub">券越多，中獎機會越大。每張券中獎機率相同。</p>
+      <div id="top-list"><div class="empty">載入中…</div></div>
+    </section>
+
+    <div class="foot">
+      <span id="updated-at">資料更新中…</span>
+      <button type="button" id="refresh-btn">重新整理</button>
+      <div style="margin-top: 6px;">姓名與手機皆已隱碼保護 · 正式開獎以直播為準</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ===== 設定 =====
+      // Apps Script 網頁應用程式網址（公開沒關係：完整資料需要 token 才拿得到）
+      const GAS_URL = "https://script.google.com/macros/s/AKfycbyf4X1u75EgfMs_fs4deuax95Zjee6bpKbWKl5EGH-9P6iWxtpr6RMe50xH1La843xs_w/exec";
+      // 活動截止時間，例如 "2026-12-05T23:59:59+08:00"；留空就不顯示倒數
+      const DEADLINE = "";
+      const REFRESH_MS = 60000;
+
+      function $(id) { return document.getElementById(id); }
+      function escapeHtml(v) {
+        return String(v == null ? "" : v).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+      function money(n) { return "$" + Number(n).toLocaleString(); }
+
+      const ERRORS = {
+        too_many_lookups: "查詢人數太多，請稍候幾分鐘再試。",
+        bad_query: "請輸入完整手機（10 碼）或訂單編號。",
+        public_disabled: "戰況查詢目前暫停中。",
+        header_not_found: "名單整理中，請稍後再試。",
+        sheet_not_found: "名單整理中，請稍後再試。",
+        server_error: "系統忙碌中，請稍後再試。"
+      };
+
+      async function getJSON(params) {
+        const url = GAS_URL + "?" + new URLSearchParams(params).toString();
+        const res = await fetch(url, { cache: "no-store", credentials: "omit" });
+        if (!res.ok) throw new Error("network");
+        return res.json();
+      }
+
+      async function loadSummary() {
+        try {
+          const d = await getJSON({ action: "summary" });
+          if (!d || d.ok !== true) throw new Error((d && d.error) || "bad");
+          $("kpi-tickets").textContent = d.totalTickets;
+          $("kpi-eligible").textContent = d.eligible;
+          $("kpi-participants").textContent = d.participants;
+
+          $("near-list").innerHTML = d.near.length
+            ? d.near.map(function (x) {
+                return '<div class="row"><span>' + escapeHtml(x.n) + '</span>' +
+                  '<span class="pill pill-warn">差 ' + money(x.gap) + " 拿第 " + x.next + " 張</span></div>";
+              }).join("")
+            : '<div class="empty">目前沒有人差 $300 以內，快來成為第一個！</div>';
+
+          $("top-list").innerHTML = d.top.length
+            ? d.top.map(function (x, i) {
+                return '<div class="row"><span><span class="rank">' + (i + 1) + "</span>" + escapeHtml(x.n) + "</span>" +
+                  '<span class="pill">' + x.t + " 張</span></div>";
+              }).join("")
+            : '<div class="empty">還沒有人拿到抽獎券，滿 $1,000 就能上榜！</div>';
+
+          $("updated-at").textContent = "更新時間 " + new Date(d.updatedAt).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+          $("updated-at").textContent = "資料暫時無法載入，請稍後重新整理";
+        }
+      }
+
+      async function lookup(ev) {
+        ev.preventDefault();
+        const q = $("lookup-input").value.trim();
+        const box = $("lookup-result");
+        if (q.replace(/\D/g, "").length < 6) {
+          box.innerHTML = '<div class="msg err">' + ERRORS.bad_query + "</div>";
+          return;
+        }
+        $("lookup-btn").disabled = true;
+        box.innerHTML = '<div class="msg">查詢中…</div>';
+        try {
+          const d = await getJSON({ action: "lookup", q: q });
+          if (!d || d.ok !== true) throw new Error((d && d.error) || "bad");
+          if (!d.results.length) {
+            box.innerHTML = '<div class="msg">查不到這筆資料。可能是訂單還在整理中，或下單時用了別的手機號碼。</div>';
+            return;
+          }
+          box.innerHTML = d.results.map(function (r) {
+            const tickets = r.t > 0
+              ? '目前 <strong>' + r.t + " 張</strong> 抽獎券 · 券號 <strong>" + escapeHtml(r.range) + "</strong>"
+              : "目前還沒有抽獎券";
+            const next = r.t > 0
+              ? "再消費 <strong>" + money(r.gap) + "</strong> 就能拿第 " + (r.t + 1) + " 張"
+              : "再消費 <strong>" + money(r.gap) + "</strong> 就能拿到第 1 張";
+            return '<div class="result-item"><div class="result-name">' + escapeHtml(r.n) + "</div>" +
+              '<div class="result-line">' + tickets + "</div>" +
+              '<div class="result-line">' + next + "</div></div>";
+          }).join("");
+        } catch (e) {
+          box.innerHTML = '<div class="msg err">' + (ERRORS[e.message] || "查詢失敗，請稍後再試。") + "</div>";
+        } finally {
+          $("lookup-btn").disabled = false;
+        }
+      }
+
+      function tickCountdown() {
+        if (!DEADLINE) return;
+        const el = $("countdown");
+        const diff = new Date(DEADLINE).getTime() - Date.now();
+        el.hidden = false;
+        if (isNaN(diff)) { el.hidden = true; return; }
+        if (diff <= 0) { el.textContent = "⏰ 活動已截止，敬請鎖定直播開獎"; return; }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor(diff / 3600000) % 24;
+        const m = Math.floor(diff / 60000) % 60;
+        el.textContent = "⏰ 距離截止還有 " + (d > 0 ? d + " 天 " : "") + h + " 小時 " + m + " 分";
+      }
+
+      $("lookup-form").addEventListener("submit", lookup);
+      $("refresh-btn").addEventListener("click", loadSummary);
+      loadSummary();
+      setInterval(loadSummary, REFRESH_MS);
+      tickCountdown();
+      setInterval(tickCountdown, 30000);
+    })();
+  </script>
+</body>
+</html>
