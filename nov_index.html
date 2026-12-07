@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全部商品｜尺寸對照</title><style>
+:root{--bg:#efe9e3;--bg2:#f7f4f0;--ink:#3b3430;--mute:#8a7f77;--line:#e2d9d0;--acc:#8a6a52;--ok:#4f8a5b;--warn:#c0833a;--bad:#b9524a;--card:#fffdfb}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--bg2);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;background:rgba(247,244,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top a{text-decoration:none;font-size:14px;color:var(--mute)}
+.top b{font-size:15px;letter-spacing:.02em}
+.muted{color:var(--mute)}
+input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:16px}
+input[type=number]:focus{outline:2px solid #cdb6a3;border-color:transparent}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;transition:.15s}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;margin-left:4px;vertical-align:1px}
+.t-ok{background:#e3f0e4;color:var(--ok)}.t-loose{background:#f6ecdc;color:var(--warn)}.t-tight{background:#f6e1df;color:var(--bad)}
+.t-na{background:#eee;color:#999}
+
+.hero{max-width:1200px;margin:0 auto;padding:18px 18px 4px}
+.hero h1{font-size:22px;margin:4px 0 4px}
+.tools{max-width:1200px;margin:0 auto;padding:8px 18px;display:flex;flex-direction:column;gap:12px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips .pill{white-space:nowrap}
+.me{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
+.me summary{cursor:pointer;font-weight:600;font-size:14px}
+.me p{font-size:13px;color:var(--mute);margin:8px 0;line-height:1.55}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid3 label{font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.only{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+.cards{max-width:1200px;margin:0 auto;padding:8px 18px 60px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.cards{grid-template-columns:repeat(5,1fr)}}
+.card{display:block;text-decoration:none;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--line);transition:.15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(80,60,40,.1),0 0 0 1px var(--line)}
+.card .fig{aspect-ratio:4/5;background:radial-gradient(ellipse at 50% 30%,#f6f2ee,#e9e2da 75%);display:flex;justify-content:center;align-items:flex-end}
+.card .fig svg{height:100%;width:auto}
+.card .b{padding:10px 12px 12px}
+.card .c{font-size:11.5px;color:var(--mute);letter-spacing:.05em}
+.card .n{font-size:15px;font-weight:600;margin:2px 0 6px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.dots i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.szs{font-size:12px;color:var(--mute)}
+.recb{display:inline-block;margin-top:6px;font-size:12px;padding:3px 8px;border-radius:999px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
+</style></head><body>
+<div class="top"><b>尺寸對照</b><span class="muted" style="font-size:13px">共 <span id="count"></span> 款</span></div>
+<div class="hero"><h1>找到你的尺碼</h1><div class="muted" style="font-size:14px">輸入款號或名稱搜尋，或填入你的尺寸，直接看每一款建議哪一碼。</div></div>
+<div class="tools">
+ <input class="search" id="q" type="search" placeholder="搜尋款號或名稱，例如 D264149、毛衣、牛仔">
+ <div class="chips" id="chips"></div>
+ <details class="me"><summary>我的尺寸（填一次，全部商品都幫你比對）</summary>
+  <p>拿一件你穿起來剛好的衣服／褲子平放量：胸寬＝腋下到腋下，腰寬＝腰頭左右，臀寬＝臀部最寬處左右。</p>
+  <div class="grid3" id="inputs"></div>
+  <label class="only"><input type="checkbox" id="only"> 只看有合適尺碼的商品</label>
+ </details>
+</div>
+<div class="cards" id="cards"></div>
+<script>var ALL=[{"deco": null, "file": "D264138", "code": "D264138", "name": "西褲", "type": "pants", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "39–47", "hip": "67–75", "plen": "105", "thigh": "37–42"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "D261693", "code": "D261693", "name": "開衫", "type": "coat", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "焦糖", "hex": "#a8652f", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "67", "length": "71"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "D264149", "code": "D264149", "name": "拼接毛衣", "type": "top", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "駝", "hex": "#b8916a", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "57–90", "length": "60"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"bust": "60–100", "length": "60"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D264156", "code": "D264156", "name": "花邊打底", "type": "top", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "55–92", "length": "62"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D264140", "code": "D264140", "name": "皮拼呢裙", "type": "skirt", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"waist": "41–46", "hip": "57", "slen": "90"}}]}], "missing": [], "group": "skirt"}, {"deco": null, "file": "D264137", "code": "D264137", "name": "半高領打底", "type": "top", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "黃", "hex": "#e5c24a", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "51–100", "length": "60"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"bust": "53–102", "length": "62"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D264060", "code": "D264060", "name": "邊福針織衫", "type": "top", "colors": [{"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "卡其", "hex": "#b7a079", "heather": false, "pattern": null}], "sizes": [{"label": "2碼", "parts": [{"part": null, "m": {"bust": "65–110", "length": "57"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D264102", "code": "D264102", "name": "絨面A半身裙", "type": "skirt", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "40–49", "hip": "52–60", "slen": "64"}}]}], "missing": [], "group": "skirt"}, {"deco": null, "file": "D264160", "code": "D264160", "name": "絲絨半裙", "type": "skirt", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "38–46", "hip": "60", "slen": "82"}}]}], "missing": [], "group": "skirt"}, {"deco": null, "file": "D264005", "code": "D264005", "name": "皮衣外套", "type": "coat", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "62", "length": "62"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "D261597", "code": "D261597", "name": "襯衫", "type": "top", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "米白", "hex": "#f1ebdf", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "64", "length": "74"}}]}, {"label": "2碼", "parts": []}], "missing": ["2碼"], "group": "top"}, {"deco": null, "file": "D261652", "code": "D261652", "name": "毛呢裙子", "type": "skirt", "colors": [{"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "36–45", "hip": "52", "slen": "41"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"waist": "39–47", "hip": "54", "slen": "42"}}]}, {"label": "3碼", "parts": [{"part": null, "m": {"waist": "42–49", "hip": "57", "slen": "44"}}]}], "missing": [], "group": "skirt"}, {"deco": null, "file": "D264127", "code": "D264127", "name": "工字褶長裙", "type": "skirt", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}, {"name": "棕", "hex": "#7b5236", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "39–57", "hip": "102", "slen": "89"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"waist": "42–60", "hip": "104", "slen": "90"}}]}], "missing": [], "group": "skirt"}, {"deco": null, "file": "D264173", "code": "D264173", "name": "短袖毛衣", "type": "top", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "卡其", "hex": "#b7a079", "heather": false, "pattern": null}, {"name": "米白", "hex": "#f1ebdf", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "58–84", "length": "76"}}]}], "missing": [], "group": "top"}, {"deco": "豹紋", "file": "D261687", "code": "D261687", "name": "豹紋半高領打底", "type": "top", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "50–88", "length": "60"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"bust": "52–90", "length": "62"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D264175", "code": "D264175", "name": "綿羊毛毛衣", "type": "top", "colors": [{"name": "淺綠", "hex": "#b8d3a6", "heather": false, "pattern": null}, {"name": "天藍", "hex": "#a6cbe8", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}, {"name": "黃", "hex": "#e5c24a", "heather": false, "pattern": null}, {"name": "紅", "hex": "#b5383a", "heather": false, "pattern": null}, {"name": "紫", "hex": "#8c69a6", "heather": false, "pattern": null}, {"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "深藍", "hex": "#2d3e66", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "58–86", "length": "65"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D264144", "code": "D264144", "name": "紐結連衣裙", "type": "dress", "colors": [{"name": "米白", "hex": "#f1ebdf", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "45–76", "length": "120"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"bust": "47–78", "length": "124"}}]}], "missing": [], "group": "dress"}, {"deco": null, "file": "D264084", "code": "D264084", "name": "皮毛一體馬甲", "type": "vest", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "64", "length": "61"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"bust": "67", "length": "62"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "D264143", "code": "D264143", "name": "斜肩毛衣", "type": "top", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "紅", "hex": "#b5383a", "heather": false, "pattern": null}, {"name": "卡其", "hex": "#b7a079", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "64–102", "length": "60"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D264161", "code": "D264161", "name": "絲絨打底", "type": "top", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "55–85", "length": "59"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "80060", "code": "80060", "name": "三件套", "type": "set", "colors": [{"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": "上衣", "m": {"bust": "64–118", "length": "70"}}, {"part": "褲子", "m": {"waist": "36–78", "hip": "63–110", "plen": "103", "thigh": "32–70"}}]}], "missing": [], "group": "set"}, {"deco": null, "file": "72176", "code": "72176", "name": "兩件套", "type": "set_outer", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": "外搭", "m": {"bust": "62–90", "length": "63"}}, {"part": "內搭", "m": {"bust": "42–76", "length": "66"}}]}], "missing": [], "group": "set"}, {"deco": null, "file": "1051", "code": "1051", "name": "假兩件毛衣", "type": "top", "colors": [{"name": "淺藍", "hex": "#b6cfe8", "heather": false, "pattern": null}, {"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}], "sizes": [{"label": "M", "parts": [{"part": null, "m": {"bust": "59–95", "length": "62"}}]}, {"label": "L", "parts": [{"part": null, "m": {"bust": "60–98"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "9059", "code": "9059", "name": "馬甲", "type": "vest", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": []}, {"label": "F", "parts": [{"part": null, "m": {"bust": "64", "length": "66"}}]}], "missing": ["L"], "group": "coat"}, {"deco": null, "file": "5198", "code": "5198", "name": "羊羔毛花邊短褲", "type": "shorts", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"waist": "38–54", "hip": "60", "plen": "38"}}]}, {"label": "XL", "parts": [{"part": null, "m": {"waist": "39–55", "hip": "62", "plen": "40"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "5197", "code": "5197", "name": "羊羔毛短褲", "type": "shorts", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"waist": "37–50", "hip": "58", "plen": "36"}}]}, {"label": "XL", "parts": []}], "missing": ["XL"], "group": "pants"}, {"deco": null, "file": "5406", "code": "5406", "name": "碎花T", "type": "top", "colors": [{"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "59–84", "length": "66"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "NMX7071", "code": "NMX7071", "name": "牛仔", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "0碼", "parts": [{"part": null, "m": {"waist": "37–47", "hip": "66–80", "plen": "104", "thigh": "36–42"}}]}, {"label": "1碼", "parts": []}, {"label": "2碼", "parts": [{"part": null, "m": {"waist": "39–50", "hip": "65–82", "plen": "104", "thigh": "37–45"}}]}, {"label": "3碼", "parts": []}, {"label": "4碼", "parts": []}], "missing": ["1碼", "3碼", "4碼"], "group": "pants"}, {"deco": null, "file": "NMX7059", "code": "NMX7059", "name": "牛仔", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "0碼", "parts": [{"part": null, "m": {"waist": "38–50", "hip": "67–82", "plen": "106", "thigh": "36–44"}}]}, {"label": "1碼", "parts": []}, {"label": "2碼", "parts": []}, {"label": "3碼", "parts": []}, {"label": "4碼", "parts": []}], "missing": ["1碼", "2碼", "3碼", "4碼"], "group": "pants"}, {"deco": null, "file": "NMX7065-1", "code": "NMX7065-1", "name": "牛仔", "type": "pants", "colors": [{"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "38–46", "hip": "67–78", "plen": "102", "thigh": "36–42"}}]}, {"label": "2碼", "parts": []}, {"label": "3碼", "parts": []}, {"label": "4碼", "parts": []}, {"label": "5碼", "parts": []}], "missing": ["2碼", "3碼", "4碼", "5碼"], "group": "pants"}, {"deco": null, "file": "SX91160", "code": "SX91160", "name": "短袖毛衣", "type": "top", "colors": [{"name": "胡藍", "hex": "#3b8db0", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "62–102", "length": "63"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "SX91139", "code": "SX91139", "name": "短袖T", "type": "top", "colors": [{"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "62–95", "length": "66"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "SX91020", "code": "SX91020", "name": "長袖T", "type": "top", "colors": [{"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "64–92", "length": "66"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "RX67007", "code": "RX67007", "name": "長褲", "type": "pants", "colors": [{"name": "花灰", "hex": "#a4a4a4", "heather": true, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "0碼", "parts": []}, {"label": "1碼", "parts": [{"part": null, "m": {"waist": "40–50", "hip": "76–85", "plen": "102", "thigh": "42–47"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"waist": "41–51", "hip": "77–86", "plen": "103", "thigh": "43–48"}}]}, {"label": "3碼", "parts": []}], "missing": ["0碼", "3碼"], "group": "pants"}, {"deco": null, "file": "RD66093", "code": "RD66093", "name": "帶帽大衣", "type": "coat", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"bust": "64", "length": "103"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "T019", "code": "T019", "name": "外套", "type": "coat", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "卡其", "hex": "#b7a079", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "74", "length": "54"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "T022", "code": "T022", "name": "外套", "type": "coat", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "卡其", "hex": "#b7a079", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "74", "length": "56"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "T007", "code": "T007", "name": "麂皮絨外套", "type": "coat", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "71", "length": "53"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "T006", "code": "T006", "name": "鹿皮絨外套", "type": "coat", "colors": [{"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}, {"name": "深杏", "hex": "#d3b78d", "heather": false, "pattern": null}, {"name": "卡其", "hex": "#b7a079", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "68", "length": "54"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "32563", "code": "32563", "name": "糯米T", "type": "top", "colors": [{"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "70–110", "length": "70"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "31210", "code": "31210", "name": "蕾絲打底", "type": "top", "colors": [{"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "奶白", "hex": "#f4eee2", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}, {"name": "淺綠", "hex": "#b8d3a6", "heather": false, "pattern": null}, {"name": "天藍", "hex": "#a6cbe8", "heather": false, "pattern": null}, {"name": "黃", "hex": "#e5c24a", "heather": false, "pattern": null}, {"name": "橘粉", "hex": "#f2a58e", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "52–85", "length": "57"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "78973", "code": "78973", "name": "短袖T", "type": "top", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "奶白", "hex": "#f4eee2", "heather": false, "pattern": null}, {"name": "橘色", "hex": "#e7833a", "heather": false, "pattern": null}, {"name": "藏青", "hex": "#23304c", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "湖藍", "hex": "#3b8db0", "heather": false, "pattern": null}, {"name": "紫", "hex": "#8c69a6", "heather": false, "pattern": null}, {"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "55–82", "length": "65"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "78975", "code": "78975", "name": "帶帽打底", "type": "hoodie", "colors": [{"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}, {"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}, {"name": "果綠", "hex": "#9cc75a", "heather": false, "pattern": null}, {"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}, {"name": "奶杏", "hex": "#ebdbc1", "heather": false, "pattern": null}, {"name": "淺紫", "hex": "#c8b4dd", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "黃", "hex": "#e5c24a", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "64–88", "length": "74"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "31192", "code": "31192", "name": "套裝", "type": "set", "colors": [{"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "韓藍", "hex": "#3a5da8", "heather": false, "pattern": null}, {"name": "灰杏", "hex": "#c8b8a2", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": "上衣", "m": {"bust": "72–95", "length": "64"}}, {"part": "褲子", "m": {"waist": "37–62", "hip": "77–100", "plen": "99", "thigh": "41–52"}}]}, {"label": "XXL", "parts": [{"part": "上衣", "m": {"bust": "72–95", "length": "64"}}, {"part": "褲子", "m": {"waist": "41–64", "hip": "79–102", "plen": "100", "thigh": "41.5–55"}}]}], "missing": [], "group": "set"}, {"deco": null, "file": "31209", "code": "31209", "name": "絲絨打底", "type": "top", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}, {"name": "奶白", "hex": "#f4eee2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "49–85", "length": "60"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "ZDG-01", "code": "ZDG-01", "name": "4口袋大衣中款", "type": "coat", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "咖啡", "hex": "#6f4e37", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "S", "parts": [{"part": null, "m": {"bust": "67", "length": "71", "arm": "25"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "ZDG-02", "code": "ZDG-02", "name": "西裝長款大衣", "type": "coat", "colors": [{"name": "奶杏", "hex": "#ebdbc1", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "深燕麥", "hex": "#b4a182", "heather": false, "pattern": null}], "sizes": [{"label": "S", "parts": [{"part": null, "m": {"bust": "58", "length": "112", "arm": "20"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "ZDG-03", "code": "ZDG-03", "name": "毛線口袋大衣", "type": "coat", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "深燕麥", "hex": "#b4a182", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "67", "length": "71", "arm": "25"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "8539", "code": "8539", "name": "黑長款", "type": "pants", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "黑灰", "hex": "#3c3c3e", "heather": false, "pattern": null}], "sizes": [{"label": "M", "parts": [{"part": null, "m": {"waist": "40–60", "hip": "61–80", "plen": "103", "thigh": "31–43"}}]}, {"label": "L", "parts": []}, {"label": "XL", "parts": []}], "missing": ["L", "XL"], "group": "pants"}, {"deco": null, "file": "6048", "code": "6048", "name": "西褲", "type": "pants", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "M", "parts": [{"part": null, "m": {"waist": "39–60", "hip": "61–75", "plen": "100", "thigh": "32–41"}}]}, {"label": "L", "parts": [{"part": null, "m": {"waist": "42–62", "hip": "62–79", "plen": "100", "thigh": "33–43"}}]}, {"label": "XL", "parts": [{"part": null, "m": {"waist": "44–64", "hip": "63–80", "plen": "101", "thigh": "34–45"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "8537", "code": "8537", "name": "休閒褲", "type": "pants", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "黑灰", "hex": "#3c3c3e", "heather": false, "pattern": null}], "sizes": [{"label": "M", "parts": [{"part": null, "m": {"waist": "38–62", "hip": "78–100", "plen": "102", "thigh": "42–50"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "001", "code": "001", "name": "西褲裙", "type": "skirt", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "37–45", "hip": "47–54", "slen": "89"}}]}], "missing": [], "group": "skirt"}, {"deco": null, "file": "D5201-1", "code": "D5201-1", "name": "長裙", "type": "skirt", "colors": [{"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "深藍", "hex": "#2d3e66", "heather": false, "pattern": null}], "sizes": [{"label": "S", "parts": [{"part": null, "m": {"waist": "37–69", "hip": "60–80", "slen": "94"}}]}, {"label": "M", "parts": []}, {"label": "L", "parts": []}], "missing": ["M", "L"], "group": "skirt"}, {"deco": null, "file": "D5173", "code": "D5173", "name": "羽絨外套", "type": "coat", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "69", "length": "62"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "D5190-1", "code": "D5190-1", "name": "長褲", "type": "pants", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "S", "parts": [{"part": null, "m": {"waist": "38–56", "hip": "64–88", "plen": "104", "thigh": "33–50"}}]}, {"label": "M", "parts": []}, {"label": "L", "parts": []}], "missing": ["M", "L"], "group": "pants"}, {"deco": null, "file": "D5278", "code": "D5278", "name": "蕾絲打底", "type": "top", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "M", "parts": [{"part": null, "m": {"bust": "47–72", "length": "56"}}]}, {"label": "L", "parts": []}], "missing": ["L"], "group": "top"}, {"deco": null, "file": "D5262", "code": "D5262", "name": "羊毛大衣", "type": "coat", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "卡其", "hex": "#b7a079", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "65", "length": "84"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "DY1223", "code": "DY1223", "name": "打底毛衣", "type": "top", "colors": [{"name": "深花咖", "hex": "#6e5444", "heather": true, "pattern": null}, {"name": "韓代藍", "hex": "#3c5a8c", "heather": false, "pattern": null}, {"name": "大象灰", "hex": "#8a8a84", "heather": false, "pattern": null}, {"name": "老錢咖", "hex": "#8b6a4f", "heather": false, "pattern": null}, {"name": "韓灰", "hex": "#a6a6aa", "heather": false, "pattern": null}, {"name": "米黃", "hex": "#eee0b6", "heather": false, "pattern": null}, {"name": "煙灰", "hex": "#7c7f83", "heather": false, "pattern": null}, {"name": "南瓜", "hex": "#d8822b", "heather": false, "pattern": null}, {"name": "淡紫", "hex": "#d6c6e6", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "52–88", "length": "60"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "DY1289", "code": "DY1289", "name": "毛衣開衫", "type": "coat", "colors": [{"name": "蒙青", "hex": "#5c7268", "heather": false, "pattern": null}, {"name": "深碳灰", "hex": "#393a3c", "heather": false, "pattern": null}, {"name": "胡桃", "hex": "#6b4a33", "heather": false, "pattern": null}, {"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "米白", "hex": "#f1ebdf", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "50–98", "length": "62"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "DY1330", "code": "DY1330", "name": "馬甲配包包", "type": "vest", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "67", "length": "65"}}]}], "missing": [], "group": "coat"}, {"deco": "亮片", "file": "0921", "code": "0921", "name": "亮片毛衣", "type": "top", "colors": [{"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}, {"name": "淺橙", "hex": "#f3b88a", "heather": false, "pattern": null}, {"name": "紅", "hex": "#b5383a", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "62–112", "length": "70"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "A2823", "code": "A2823", "name": "V領絲絨上衣", "type": "top", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "淺卡", "hex": "#ccbc99", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "70–92", "length": "66"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "2230", "code": "2230", "name": "中袖打底", "type": "top", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "深咖", "hex": "#4e3527", "heather": false, "pattern": null}, {"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}, {"name": "駝", "hex": "#b8916a", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "55–98", "length": "63"}}]}], "missing": [], "group": "top"}, {"deco": "條紋", "file": "1965", "code": "1965", "name": "長袖條紋打底", "type": "top", "colors": [{"name": "黃杏", "hex": "#e7ce99", "heather": false, "pattern": null}, {"name": "花灰", "hex": "#a4a4a4", "heather": true, "pattern": null}, {"name": "黃咖", "hex": "#a07a45", "heather": false, "pattern": null}, {"name": "灰藍", "hex": "#7c93a8", "heather": false, "pattern": null}, {"name": "黑白", "hex": "#2b2a2a", "heather": false, "pattern": "stripe"}, {"name": "奶咖奶", "hex": "#c4a688", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": "版本1", "m": {"bust": "51–92", "length": "62"}}, {"part": "版本2", "m": {"bust": "49–89", "length": "66"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "1963", "code": "1963", "name": "繫帶長袖打底", "type": "top", "colors": [{"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}, {"name": "深咖", "hex": "#4e3527", "heather": false, "pattern": null}, {"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "57–100", "length": "62"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "58188", "code": "58188", "name": "中領長袖打底", "type": "top", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "奶杏", "hex": "#ebdbc1", "heather": false, "pattern": null}, {"name": "高級灰", "hex": "#8c8c8c", "heather": false, "pattern": null}, {"name": "藏青", "hex": "#23304c", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "55–95", "length": "61"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "2231", "code": "2231", "name": "立領中袖打底", "type": "top", "colors": [{"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}, {"name": "深咖", "hex": "#4e3527", "heather": false, "pattern": null}, {"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "54–97", "length": "59"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "D5252", "code": "D5252", "name": "短裙", "type": "skirt", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "S", "parts": [{"part": null, "m": {"waist": "38–59", "hip": "59–70", "slen": "46"}}]}, {"label": "M", "parts": []}, {"label": "L", "parts": []}], "missing": ["M", "L"], "group": "skirt"}, {"deco": null, "file": "DF006", "code": "DF006", "name": "毛線袖外套", "type": "coat", "colors": [{"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}, {"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "69", "length": "62"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "D5259", "code": "D5259", "name": "拉鏈毛衣外套", "type": "coat", "colors": [{"name": "花灰", "hex": "#a4a4a4", "heather": true, "pattern": null}, {"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "60–100", "length": "63"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "5707", "code": "5707", "name": "長袖睡衣", "type": "pajama", "colors": [{"name": "小狗", "hex": "#f3ead8", "heather": false, "pattern": "dog"}, {"name": "小貓", "hex": "#f6e3e3", "heather": false, "pattern": "cat"}], "sizes": [{"label": "F", "parts": [{"part": "上衣", "m": {"bust": "58–70", "length": "69"}}, {"part": "褲子", "m": {"waist": "30–60", "hip": "61–86", "plen": "98", "thigh": "33–45"}}]}], "missing": [], "group": "home"}, {"deco": null, "file": "888", "code": "888", "name": "3件套睡衣", "type": "pajama", "colors": [{"name": "碎花", "hex": "#f3ece0", "heather": false, "pattern": "floral"}], "sizes": [{"label": "F", "parts": [{"part": "上衣", "m": {"bust": "54–64", "length": "64"}}, {"part": "長褲", "m": {"waist": "30–60", "hip": "60–75", "plen": "96", "thigh": "32–40"}}, {"part": "短褲", "m": {"waist": "29–60", "hip": "62–77", "plen": "42"}}]}], "missing": [], "group": "home"}, {"deco": null, "file": "W4913", "code": "W4913", "name": "衛衣", "type": "hoodie", "colors": [{"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}, {"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "67–82", "length": "75"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "W4803", "code": "W4803", "name": "帶帽衛衣", "type": "hoodie", "colors": [{"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "藏藍", "hex": "#24315a", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "67–82", "length": "74"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "W4932", "code": "W4932", "name": "毛呢短裙", "type": "skirt", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "M", "parts": [{"part": null, "m": {"waist": "37–60", "hip": "75–90", "slen": "52"}}]}, {"label": "L", "parts": [{"part": null, "m": {"waist": "40–61", "hip": "78–92", "slen": "55"}}]}], "missing": [], "group": "skirt"}, {"deco": null, "file": "W4869", "code": "W4869", "name": "方領衛衣", "type": "hoodie", "colors": [{"name": "藏藍", "hex": "#24315a", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "79–85", "length": "74"}}]}], "missing": [], "group": "top"}, {"deco": "豹紋", "file": "31052", "code": "31052", "name": "豹紋褲", "type": "pants", "colors": [{"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "XL", "parts": [{"part": null, "m": {"waist": "40–54", "hip": "58–70", "plen": "103", "thigh": "33–39"}}]}, {"label": "2XL", "parts": []}, {"label": "3XL", "parts": []}], "missing": ["2XL", "3XL"], "group": "pants"}, {"deco": null, "file": "5013A", "code": "5013A", "name": "踩腳", "type": "tights", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "中灰", "hex": "#808080", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": []}], "missing": ["F"], "group": "inner"}, {"deco": null, "file": "5013B", "code": "5013B", "name": "連腳", "type": "tights", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "中灰", "hex": "#808080", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": []}], "missing": ["F"], "group": "inner"}, {"deco": null, "file": "2899", "code": "2899", "name": "褲襪", "type": "tights", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "膚", "hex": "#e2c3a6", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": []}], "missing": ["F"], "group": "inner"}, {"deco": null, "file": "2299", "code": "2299", "name": "連腳襪", "type": "tights", "colors": [{"name": "黑透膚", "hex": "#2b2a2a", "heather": false, "pattern": "sheer"}], "sizes": [{"label": "F", "parts": []}], "missing": ["F"], "group": "inner"}, {"deco": null, "file": "ZJ-178", "code": "ZJ-178", "name": "美背", "type": "bralette", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "深咖", "hex": "#4e3527", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "48–62", "length": "46"}}]}], "missing": [], "group": "inner"}, {"deco": null, "file": "ZJ-169", "code": "ZJ-169", "name": "蕾絲美背", "type": "bralette", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "白", "hex": "#f7f6f2", "heather": false, "pattern": null}, {"name": "白透膚", "hex": "#f7f6f2", "heather": false, "pattern": "sheer"}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "47–69", "length": "56"}}]}, {"label": "XL", "parts": [{"part": null, "m": {"bust": "51–72", "length": "57"}}]}], "missing": [], "group": "inner"}, {"deco": null, "file": "NK-1815", "code": "NK-1815", "name": "無痕內褲", "type": "briefs", "colors": [{"name": "B組盒", "hex": "#c9b8c9", "heather": false, "pattern": "assorted"}], "sizes": [{"label": "2XL", "parts": []}], "missing": ["2XL"], "group": "inner"}, {"deco": null, "file": "26-955", "code": "26-955", "name": "短款雙面羊絨", "type": "coat", "colors": [{"name": "米白", "hex": "#f1ebdf", "heather": false, "pattern": null}, {"name": "碳灰", "hex": "#3d3e41", "heather": false, "pattern": null}, {"name": "淺蘭", "hex": "#b6cfe8", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "57", "length": "55"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "26-825", "code": "26-825", "name": "短款雙面大衣", "type": "coat", "colors": [{"name": "榴蓮飄香", "hex": "#e3c66c", "heather": false, "pattern": null}, {"name": "青城灰", "hex": "#7e8b85", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "68", "length": "56"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "26-958", "code": "26-958", "name": "長款雙面羊絨大衣", "type": "coat", "colors": [{"name": "碳灰", "hex": "#3d3e41", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "64", "length": "114"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "800-1", "code": "800-1", "name": "女鞋", "type": "shoes", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}], "sizes": [{"label": "39", "parts": []}, {"label": "40", "parts": []}], "missing": ["39", "40"], "group": "shoes"}, {"deco": null, "file": "GGG", "code": "GGG", "name": "真毛拖鞋", "type": "shoes", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "駝", "hex": "#b8916a", "heather": false, "pattern": null}], "sizes": [{"label": "40", "parts": []}], "missing": ["40"], "group": "shoes"}, {"deco": null, "file": "1922", "code": "1922", "name": "牛皮拖鞋", "type": "shoes", "colors": [{"name": "沙灰", "hex": "#afa597", "heather": false, "pattern": null}], "sizes": [{"label": "40", "parts": []}], "missing": ["40"], "group": "shoes"}, {"deco": null, "file": "2601-6", "code": "2601-6", "name": "咖拖鞋", "type": "shoes", "colors": [{"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "40", "parts": []}], "missing": ["40"], "group": "shoes"}, {"deco": null, "file": "82026-8", "code": "82026-8", "name": "皮拖鞋", "type": "shoes", "colors": [{"name": "咖啡", "hex": "#6f4e37", "heather": false, "pattern": null}], "sizes": [{"label": "39", "parts": []}], "missing": ["39"], "group": "shoes"}, {"deco": null, "file": "002", "code": "002", "name": "圓領外套", "type": "coat", "colors": [{"name": "深花灰", "hex": "#6a6a6a", "heather": true, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "64–76", "length": "64"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "1222", "code": "1222", "name": "彎刀褲", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "34", "parts": [{"part": null, "m": {"waist": "40–49", "hip": "62–78", "plen": "105", "thigh": "34–40"}}]}, {"label": "36", "parts": [{"part": null, "m": {"waist": "42–51", "hip": "65–80", "plen": "106", "thigh": "35–42"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "6165-1", "code": "6165-1", "name": "卷邊牛仔", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "32", "parts": []}, {"label": "34", "parts": [{"part": null, "m": {"waist": "41–49", "hip": "54.5–63", "plen": "92", "thigh": "28.5–33"}}]}, {"label": "36", "parts": [{"part": null, "m": {"waist": "42.5–51", "hip": "55.5–66", "plen": "93", "thigh": "29.5–35"}}]}, {"label": "38", "parts": [{"part": null, "m": {"waist": "43.5–52", "hip": "56.5–68", "plen": "94", "thigh": "30–36"}}]}, {"label": "40", "parts": []}], "missing": ["32", "40"], "group": "pants"}, {"deco": null, "file": "9260-2", "code": "9260-2", "name": "彎刀牛仔褲", "type": "pants", "colors": [{"name": "淺藍", "hex": "#b6cfe8", "heather": false, "pattern": null}], "sizes": [{"label": "32", "parts": [{"part": null, "m": {"waist": "39–45", "hip": "63–74", "plen": "104", "thigh": "34–38"}}]}, {"label": "34", "parts": []}, {"label": "36", "parts": []}, {"label": "38", "parts": []}, {"label": "40", "parts": []}], "missing": ["34", "36", "38", "40"], "group": "pants"}, {"deco": null, "file": "JQB029", "code": "JQB029", "name": "流蘇毛衣", "type": "top", "colors": [{"name": "粉豆", "hex": "#d8a09f", "heather": false, "pattern": null}, {"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "摩咖", "hex": "#8a6b55", "heather": false, "pattern": null}], "sizes": [{"label": "XL", "parts": [{"part": null, "m": {"bust": "60–100", "length": "69"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "JQ2505", "code": "JQ2505", "name": "羽絨襯衣", "type": "coat", "colors": [{"name": "栗子咖", "hex": "#6d4530", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "68", "length": "80"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "JQB063", "code": "JQB063", "name": "開衫毛衣", "type": "coat", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "80", "length": "76"}}]}, {"label": "XL", "parts": []}], "missing": ["XL"], "group": "coat"}, {"deco": null, "file": "JQQ052", "code": "JQQ052", "name": "皮衣外套", "type": "coat", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "64", "length": "62"}}]}, {"label": "XL", "parts": []}, {"label": "2XL", "parts": []}], "missing": ["XL", "2XL"], "group": "coat"}, {"deco": null, "file": "72192", "code": "72192", "name": "拼蕾絲打底", "type": "top", "colors": [{"name": "藏藍", "hex": "#24315a", "heather": false, "pattern": null}, {"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}], "sizes": [{"label": "M", "parts": [{"part": null, "m": {"bust": "56–74", "length": "69"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "9009", "code": "9009", "name": "抽繩大衣", "type": "coat", "colors": [{"name": "燕麥", "hex": "#d8cbb0", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "66", "length": "78"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "6396", "code": "6396", "name": "皮衣外套", "type": "coat", "colors": [{"name": "粉", "hex": "#f0bcc4", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "S", "parts": [{"part": null, "m": {"bust": "73", "length": "63"}}]}, {"label": "M", "parts": [{"part": null, "m": {"bust": "78", "length": "63"}}]}, {"label": "L", "parts": []}], "missing": ["L"], "group": "coat"}, {"deco": null, "file": "8367", "code": "8367", "name": "微喇牛仔褲", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "30", "parts": [{"part": null, "m": {"waist": "38–45", "hip": "54–77", "plen": "104", "thigh": "29–40"}}]}, {"label": "32", "parts": [{"part": null, "m": {"waist": "39–46", "hip": "55–78", "plen": "104", "thigh": "30–41"}}]}, {"label": "34", "parts": []}, {"label": "36", "parts": []}, {"label": "38", "parts": []}, {"label": "40", "parts": []}], "missing": ["34", "36", "38", "40"], "group": "pants"}, {"deco": null, "file": "8716-1", "code": "8716-1", "name": "牛仔", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "30", "parts": [{"part": null, "m": {"waist": "37–48", "hip": "60–77", "plen": "107", "thigh": "32–40"}}]}, {"label": "32", "parts": [{"part": null, "m": {"waist": "40–52", "hip": "61–79", "plen": "108", "thigh": "34–44"}}]}, {"label": "34", "parts": []}, {"label": "36", "parts": []}, {"label": "38", "parts": []}, {"label": "40", "parts": []}], "missing": ["34", "36", "38", "40"], "group": "pants"}, {"deco": null, "file": "8753", "code": "8753", "name": "十分微喇牛仔", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "30", "parts": []}, {"label": "32", "parts": [{"part": null, "m": {"waist": "38.5–46", "hip": "52–65", "plen": "102", "thigh": "28–35"}}]}, {"label": "34", "parts": []}, {"label": "36", "parts": []}, {"label": "38", "parts": []}, {"label": "40", "parts": []}], "missing": ["30", "34", "36", "38", "40"], "group": "pants"}, {"deco": null, "file": "5087", "code": "5087", "name": "大翻領外套", "type": "coat", "colors": [{"name": "灰", "hex": "#9b9b9b", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}, {"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "60–102", "length": "70"}}]}], "missing": [], "group": "coat"}, {"deco": "條紋", "file": "5211", "code": "5211", "name": "條紋拼色毛衣", "type": "top", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}, {"name": "綠", "hex": "#6c8758", "heather": false, "pattern": null}, {"name": "紅灰", "hex": "#a57b7b", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "64–112", "length": "66"}}]}], "missing": [], "group": "top"}, {"deco": null, "file": "5053", "code": "5053", "name": "V領毛織外套", "type": "coat", "colors": [{"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": []}], "missing": ["F"], "group": "coat"}, {"deco": null, "file": "5050", "code": "5050", "name": "提花V領毛織外套", "type": "coat", "colors": [{"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "F", "parts": [{"part": null, "m": {"bust": "59–92", "length": "68"}}]}], "missing": [], "group": "coat"}, {"deco": null, "file": "8756", "code": "8756", "name": "九分小筒喇", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "30", "parts": [{"part": null, "m": {"waist": "38–48", "hip": "54–69", "plen": "100", "thigh": "29–35"}}]}, {"label": "32", "parts": [{"part": null, "m": {"waist": "39–48", "hip": "55–73", "plen": "100", "thigh": "30–38"}}]}, {"label": "38", "parts": [{"part": null, "m": {"waist": "44–58", "hip": "63–84", "plen": "101", "thigh": "33.5–43.5"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "8756-1", "code": "8756-1", "name": "九分小筒喇", "type": "pants", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "30", "parts": [{"part": null, "m": {"waist": "39–47", "hip": "54–70", "plen": "98", "thigh": "30–38"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "8752", "code": "8752", "name": "十分闊腿褲", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "30", "parts": [{"part": null, "m": {"waist": "39–47", "hip": "59–74", "plen": "99", "thigh": "31.5–39"}}]}, {"label": "34", "parts": [{"part": null, "m": {"waist": "42–54", "hip": "64–85", "plen": "100", "thigh": "34–43"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "8752-1", "code": "8752-1", "name": "十分闊腿褲", "type": "pants", "colors": [{"name": "深藍", "hex": "#2d3e66", "heather": false, "pattern": null}], "sizes": [{"label": "30", "parts": [{"part": null, "m": {"waist": "39–45", "hip": "60–72", "plen": "99", "thigh": "30.5–39"}}]}], "missing": [], "group": "pants"}, {"deco": null, "file": "JQB071", "code": "JQB071", "name": "撒擺毛衣", "type": "top", "colors": [{"name": "杏", "hex": "#e6d2b2", "heather": false, "pattern": null}, {"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}, {"name": "深灰", "hex": "#4b4b4d", "heather": false, "pattern": null}, {"name": "咖", "hex": "#7a5a43", "heather": false, "pattern": null}], "sizes": [{"label": "L", "parts": [{"part": null, "m": {"bust": "58–95", "length": "71"}}]}], "missing": [], "group": "top"}];
+/* Figure engine: draws a soft 3D chibi model wearing the garment, in the chosen colour. */
+var FIG = (function () {
+  var CX = 200, SH = 318, WAIST = 432, HIP = 472, CROTCH = 506, ANKLE = 688, FLOOR = 706;
+  var KT = 2.75, KB = 2.6; // px per cm (tops from shoulder, bottoms from waist)
+  var SKIN = '#f6dccb', SKIN2 = '#e9bfa6';
+  var uid = 0;
+
+  function nums(v) {
+    if (!v) return null;
+    var m = String(v).match(/\d+(\.\d+)?/g);
+    if (!m) return null;
+    return m.map(Number);
+  }
+  function first(v) { var n = nums(v); return n ? n[0] : null; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function hexRgb(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+  function lum(h) { var c = hexRgb(h); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+  function shade(h, f) { // f<0 darker, f>0 lighter
+    var c = hexRgb(h).map(function (x) { return Math.round(f < 0 ? x * (1 + f) : x + (255 - x) * f); });
+    return '#' + c.map(function (x) { return ('0' + clamp(x, 0, 255).toString(16)).slice(-2); }).join('');
+  }
+  function has(name, list) { for (var i = 0; i < list.length; i++) if (name.indexOf(list[i]) >= 0) return true; return false; }
+
+  function partOf(size, want) {
+    if (!size || !size.parts.length) return {};
+    for (var i = 0; i < size.parts.length; i++) if (size.parts[i].part === want) return size.parts[i].m;
+    return size.parts[0].m;
+  }
+  function topM(size) {
+    if (!size) return {};
+    for (var i = 0; i < size.parts.length; i++) { var m = size.parts[i].m; if (m.bust || m.length) return m; }
+    return {};
+  }
+  function botM(size) {
+    if (!size) return {};
+    for (var i = 0; i < size.parts.length; i++) { var m = size.parts[i].m; if (m.waist || m.hip || m.plen || m.slen) return m; }
+    return {};
+  }
+
+  /* ---------- defs ---------- */
+  function defs(id, col, prod) {
+    var c = col.hex, d = '';
+    d += '<linearGradient id="sh' + id + '" x1="0" x2="1" y1="0" y2="0">' +
+      '<stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/>' +
+      '<stop offset=".7" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>';
+    d += '<linearGradient id="sv' + id + '" x1="0" x2="0" y1="0" y2="1">' +
+      '<stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".6" stop-color="#000" stop-opacity="0"/>' +
+      '<stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>';
+    d += '<radialGradient id="skin' + id + '" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff1e8"/><stop offset=".7" stop-color="' + SKIN + '"/><stop offset="1" stop-color="' + SKIN2 + '"/></radialGradient>';
+    d += '<linearGradient id="skinL' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#fbe7da"/><stop offset=".6" stop-color="' + SKIN + '"/><stop offset="1" stop-color="' + SKIN2 + '"/></linearGradient>';
+    d += '<radialGradient id="hair' + id + '" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#6e625b"/><stop offset=".6" stop-color="#4d433e"/><stop offset="1" stop-color="#3a322e"/></radialGradient>';
+    d += '<radialGradient id="eye' + id + '" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#8a7464"/><stop offset=".7" stop-color="#3b2e27"/><stop offset="1" stop-color="#1e1714"/></radialGradient>';
+    d += '<filter id="ds' + id + '" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#5a4636" flood-opacity=".18"/></filter>';
+    d += '<radialGradient id="flr' + id + '"><stop offset="0" stop-color="#6b5a4c" stop-opacity=".28"/><stop offset="1" stop-color="#6b5a4c" stop-opacity="0"/></radialGradient>';
+    // knit rib texture
+    d += '<pattern id="rib' + id + '" width="5" height="8" patternUnits="userSpaceOnUse"><rect width="5" height="8" fill="none"/><path d="M1 0v8" stroke="#000" stroke-opacity=".07" stroke-width="1.4"/><path d="M3.6 0v8" stroke="#fff" stroke-opacity=".08" stroke-width="1"/></pattern>';
+    d += '<pattern id="hth' + id + '" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="2" r=".9" fill="#fff" fill-opacity=".35"/><circle cx="5" cy="5.5" r=".8" fill="#000" fill-opacity=".25"/><circle cx="4.5" cy="1" r=".6" fill="#fff" fill-opacity=".25"/></pattern>';
+    var p = col.pattern, deco = prod.deco;
+    if (p === 'stripe' || deco === '條紋') {
+      var s2 = p === 'stripe' ? '#f4f1ea' : (lum(c) > .6 ? shade(c, -.45) : '#f4f1ea');
+      d += '<pattern id="pt' + id + '" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="' + c + '"/><rect y="6" width="12" height="6" fill="' + s2 + '"/></pattern>';
+    } else if (deco === '豹紋') {
+      var k = shade(c, -.55), k2 = shade(c, .25);
+      d += '<pattern id="pt' + id + '" width="26" height="22" patternUnits="userSpaceOnUse"><rect width="26" height="22" fill="' + c + '"/>' +
+        '<path d="M4 5c3-3 7-1 6 2s-6 3-6-2z" fill="' + k + '"/><ellipse cx="7" cy="5.5" rx="2" ry="1.4" fill="' + k2 + '"/>' +
+        '<path d="M16 14c3-2 7 0 5 3s-7 2-5-3z" fill="' + k + '"/><ellipse cx="18.5" cy="15.5" rx="1.8" ry="1.2" fill="' + k2 + '"/>' +
+        '<circle cx="21" cy="4" r="1.6" fill="' + k + '"/><circle cx="5" cy="17" r="1.4" fill="' + k + '"/></pattern>';
+    } else if (p === 'dog' || p === 'cat') {
+      var ink = p === 'dog' ? '#9a7357' : '#e0959f';
+      var ears = p === 'dog'
+        ? '<ellipse cx="7" cy="9" rx="2" ry="3.2" fill="' + ink + '"/><ellipse cx="17" cy="9" rx="2" ry="3.2" fill="' + ink + '"/>'
+        : '<path d="M7 9l1-5 3 4z" fill="' + ink + '"/><path d="M17 9l-1-5-3 4z" fill="' + ink + '"/>';
+      d += '<pattern id="pt' + id + '" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="' + c + '"/>' +
+        ears + '<circle cx="12" cy="12" r="5.5" fill="#fff" stroke="' + ink + '" stroke-width="1"/><circle cx="10" cy="11.5" r=".8" fill="#333"/><circle cx="14" cy="11.5" r=".8" fill="#333"/>' +
+        '<circle cx="25" cy="25" r="1.4" fill="' + ink + '" fill-opacity=".5"/></pattern>';
+    } else if (p === 'floral') {
+      d += '<pattern id="pt' + id + '" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="' + c + '"/>' +
+        '<g fill="#e7a3ad"><circle cx="6" cy="4" r="1.8"/><circle cx="8.5" cy="6" r="1.8"/><circle cx="6" cy="8" r="1.8"/><circle cx="3.5" cy="6" r="1.8"/></g><circle cx="6" cy="6" r="1.2" fill="#f2cf6b"/>' +
+        '<g fill="#9fb7d8"><circle cx="16" cy="15" r="1.5"/><circle cx="18" cy="17" r="1.5"/><circle cx="16" cy="19" r="1.5"/><circle cx="14" cy="17" r="1.5"/></g><path d="M9 12q3 1 4 4" stroke="#8fb07a" fill="none"/></pattern>';
+    } else if (p === 'assorted') {
+      d += '<pattern id="pt' + id + '" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="10" height="30" fill="#2b2a2a"/><rect x="10" width="10" height="30" fill="#e2c3a6"/><rect x="20" width="10" height="30" fill="#c9b8c9"/></pattern>';
+    } else if (deco === '亮片') {
+      d += '<pattern id="pt' + id + '" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="' + c + '"/><circle cx="2" cy="2" r="1.6" fill="#fff" fill-opacity=".45"/><circle cx="6.5" cy="6.5" r="1.6" fill="#fff" fill-opacity=".25"/><circle cx="6.5" cy="2" r="1.2" fill="#000" fill-opacity=".12"/></pattern>';
+    }
+    return d;
+  }
+
+  function fillOf(id, col, prod) {
+    if (col.pattern && col.pattern !== 'sheer' || prod.deco === '條紋' || prod.deco === '豹紋' || prod.deco === '亮片') return 'url(#pt' + id + ')';
+    return col.hex;
+  }
+  // a garment-shaped path filled, then shaded so any colour reads as 3D
+  function cloth(id, d, fill, opts) {
+    opts = opts || {};
+    var out = '<path d="' + d + '" fill="' + fill + '"' + (opts.op ? ' fill-opacity="' + opts.op + '"' : '') + '/>';
+    if (opts.knit) out += '<path d="' + d + '" fill="url(#rib' + id + ')"/>';
+    if (opts.heather) out += '<path d="' + d + '" fill="url(#hth' + id + ')"/>';
+    out += '<path d="' + d + '" fill="url(#sh' + id + ')"/><path d="' + d + '" fill="url(#sv' + id + ')"/>';
+    if (opts.gloss) out += '<path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".0"/>';
+    out += '<path d="' + d + '" fill="none" stroke="' + shade(opts.base || '#888888', -.35) + '" stroke-opacity=".35" stroke-width="1.2"/>';
+    return out;
+  }
+
+  /* ---------- body parts ---------- */
+  function headBack(id) {
+    return '<path d="M96 196c-8-92 52-142 104-142s116 46 106 142c-3 40-6 78-24 104-20 8-44 6-58-2l-46 0c-16 8-40 10-58 2-18-26-22-62-24-104z" fill="url(#hair' + id + ')"/>';
+  }
+  function head(id) {
+    var s = '';
+    s += '<rect x="188" y="262" width="24" height="60" rx="10" fill="url(#skinL' + id + ')"/>';
+    s += '<path d="M188 300q12 10 24 0v12q-12 8-24 0z" fill="' + SKIN2 + '" opacity=".5"/>';
+    s += '<ellipse cx="102" cy="212" rx="12" ry="16" fill="' + SKIN2 + '"/><ellipse cx="298" cy="212" rx="12" ry="16" fill="' + SKIN2 + '"/>';
+    s += '<path d="M110 190c0-62 40-100 90-100s90 38 90 100c0 56-40 92-90 92s-90-36-90-92z" fill="url(#skin' + id + ')"/>';
+    // eyes
+    [[160, 1], [240, -1]].forEach(function (e) {
+      var x = e[0];
+      s += '<ellipse cx="' + x + '" cy="214" rx="21" ry="24" fill="#fff"/>';
+      s += '<ellipse cx="' + x + '" cy="216" rx="18" ry="21" fill="url(#eye' + id + ')"/>';
+      s += '<circle cx="' + x + '" cy="218" r="8" fill="#1a1310"/>';
+      s += '<circle cx="' + (x - 6) + '" cy="207" r="6" fill="#fff"/><circle cx="' + (x + 6) + '" cy="226" r="2.6" fill="#fff" fill-opacity=".8"/>';
+      s += '<path d="M' + (x - 24) + ' 200q24-18 48 0" stroke="#2a201b" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M' + (x - 14) + ' 178q14-6 28 0" stroke="#5a4a42" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>';
+    });
+    s += '<ellipse cx="136" cy="248" rx="17" ry="10" fill="#f3a3a3" opacity=".45"/><ellipse cx="264" cy="248" rx="17" ry="10" fill="#f3a3a3" opacity=".45"/>';
+    s += '<path d="M197 238q3 3 6 0" stroke="#d9a58f" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    s += '<path d="M188 254q12 9 24 0" stroke="#9c5d50" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    // fringe
+    s += '<path d="M104 196c-4-70 40-116 98-116 58 0 102 44 96 118-10-22-26-44-46-58 2 18-4 30-12 36-4-22-20-44-44-56-14 26-44 46-82 50-6 6-8 16-10 26z" fill="url(#hair' + id + ')"/>';
+    s += '<path d="M150 104q40-22 96 6" stroke="#8a7c74" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>';
+    return s;
+  }
+  function arm(id, side, sleeve) { // sleeve: {frac, fill, opts} or null
+    var sx = CX + side * 54, sy = 338, hx = CX + side * 84, hy = 520;
+    var s = '<path d="M' + sx + ' ' + sy + 'L' + hx + ' ' + hy + '" stroke="url(#skinL' + id + ')" stroke-width="24" stroke-linecap="round"/>';
+    s += '<ellipse cx="' + (hx + side * 1) + '" cy="' + (hy + 6) + '" rx="11" ry="13" fill="url(#skin' + id + ')"/>';
+    if (sleeve) {
+      var f = sleeve.frac, ex = sx + (hx - sx) * f, ey = sy + (hy - sy) * f, w = sleeve.w || 34;
+      var d = 'M' + (sx - side * 4) + ' ' + (sy - 14) + 'L' + (sx + side * w * .5) + ' ' + (sy + 2) +
+        'L' + (ex + side * w * .5) + ' ' + ey + 'L' + (ex - side * w * .5) + ' ' + (ey + 2) + 'L' + (sx - side * w * .55) + ' ' + (sy + 22) + 'Z';
+      s += cloth(id, d, sleeve.fill, sleeve.opts);
+      if (sleeve.cuff) s += cloth(id, 'M' + (ex + side * w * .5) + ' ' + (ey - 12) + 'L' + (ex + side * w * .5) + ' ' + ey + 'L' + (ex - side * w * .5) + ' ' + (ey + 2) + 'L' + (ex - side * w * .5) + ' ' + (ey - 10) + 'Z', sleeve.fill, { knit: true, base: sleeve.opts.base });
+    }
+    return s;
+  }
+  function legs(id, legFill, opts) {
+    opts = opts || {};
+    var s = '';
+    [-1, 1].forEach(function (side) {
+      var x = CX + side * 15;
+      s += '<path d="M' + (x - 13) + ' ' + HIP + 'L' + (x - 10) + ' ' + ANKLE + 'h20L' + (x + 13) + ' ' + HIP + 'z" fill="' + (legFill || 'url(#skinL' + id + ')') + '"' + (opts.op ? ' fill-opacity="' + opts.op + '"' : '') + '/>';
+      if (legFill) s += '<path d="M' + (x - 13) + ' ' + HIP + 'L' + (x - 10) + ' ' + ANKLE + 'h20L' + (x + 13) + ' ' + HIP + 'z" fill="url(#sh' + id + ')"/>';
+    });
+    return s;
+  }
+  function shoes(id, kind, color) {
+    var s = '', c = color || '#8a7a6c';
+    [-1, 1].forEach(function (side) {
+      var x = CX + side * 15;
+      if (kind === 'slide') {
+        s += '<ellipse cx="' + x + '" cy="' + (FLOOR - 2) + '" rx="17" ry="6" fill="' + shade(c, -.25) + '"/>';
+        s += '<path d="M' + (x - 14) + ' ' + (FLOOR - 4) + 'q14-22 28 0z" fill="' + c + '"/><path d="M' + (x - 14) + ' ' + (FLOOR - 4) + 'q14-22 28 0z" fill="url(#sh' + uidCur + ')"/>';
+      } else if (kind === 'fur') {
+        s += '<ellipse cx="' + x + '" cy="' + (FLOOR - 2) + '" rx="18" ry="6" fill="' + shade(c, -.3) + '"/>';
+        s += '<path d="M' + (x - 16) + ' ' + (FLOOR - 4) + 'q16-26 32 0z" fill="' + c + '" stroke="' + shade(c, .2) + '" stroke-width="5" stroke-dasharray="1 4" stroke-linecap="round"/>';
+      } else if (kind === 'foot') {
+        s += '<ellipse cx="' + x + '" cy="' + (FLOOR - 6) + '" rx="12" ry="9" fill="' + c + '"/>';
+      } else {
+        s += '<path d="M' + (x - 13) + ' ' + (ANKLE - 22) + 'h26v24q0 6-6 6h-22q-6 0-6-6v-6q8-2 8-8z" fill="' + c + '"/>';
+        s += '<path d="M' + (x - 13) + ' ' + (ANKLE - 22) + 'h26v24q0 6-6 6h-22q-6 0-6-6v-6q8-2 8-8z" fill="url(#sh' + uidCur + ')"/>';
+        s += '<rect x="' + (x - 19) + '" y="' + (FLOOR - 4) + '" width="32" height="5" rx="2" fill="' + shade(c, -.35) + '"/>';
+      }
+    });
+    return s;
+  }
+  var uidCur = 0;
+
+  /* ---------- garments ---------- */
+  function topPath(hw, hem, opts) {
+    opts = opts || {};
+    var sw = Math.min(hw * .96, 66), w = opts.waisted ? hw * .72 : hw;
+    if (opts.flare) {
+      return 'M' + (CX - 14) + ' 310Q' + (CX - 40) + ' 312 ' + (CX - sw) + ' 328L' + (CX - w) + ' ' + WAIST +
+        'L' + (CX - opts.flare) + ' ' + (hem - 10) + 'Q' + CX + ' ' + (hem + 10) + ' ' + (CX + opts.flare) + ' ' + (hem - 10) +
+        'L' + (CX + w) + ' ' + WAIST + 'L' + (CX + sw) + ' 328Q' + (CX + 40) + ' 312 ' + (CX + 14) + ' 310Q' + CX + ' 320 ' + (CX - 14) + ' 310Z';
+    }
+    return 'M' + (CX - 14) + ' 310Q' + (CX - 40) + ' 312 ' + (CX - sw) + ' 328L' + (CX - hw - 2) + ' ' + (hem - 14) +
+      'Q' + (CX - hw) + ' ' + hem + ' ' + (CX - hw + 14) + ' ' + hem + 'L' + (CX + hw - 14) + ' ' + hem +
+      'Q' + (CX + hw) + ' ' + hem + ' ' + (CX + hw + 2) + ' ' + (hem - 14) + 'L' + (CX + sw) + ' 328Q' + (CX + 40) + ' 312 ' + (CX + 14) + ' 310Q' + CX + ' 320 ' + (CX - 14) + ' 310Z';
+  }
+  function bandPath(hw, hem, h) {
+    return 'M' + (CX - hw - 1) + ' ' + (hem - h) + 'L' + (CX + hw + 1) + ' ' + (hem - h) + 'L' + (CX + hw) + ' ' + (hem - 6) +
+      'Q' + (CX + hw) + ' ' + hem + ' ' + (CX + hw - 12) + ' ' + hem + 'L' + (CX - hw + 12) + ' ' + hem + 'Q' + (CX - hw) + ' ' + hem + ' ' + (CX - hw) + ' ' + (hem - 6) + 'Z';
+  }
+  function neck(id, kind, fill, base, knit) {
+    var s = '';
+    if (kind === 'high') s += cloth(id, 'M' + (CX - 20) + ' 284h40v30q-20 10-40 0z', fill, { knit: true, base: base });
+    else if (kind === 'v') s += '<path d="M' + (CX - 14) + ' 311L' + CX + ' 362L' + (CX + 14) + ' 311Q' + CX + ' 320 ' + (CX - 14) + ' 311z" fill="url(#skinL' + uidCur + ')"/><path d="M' + (CX - 17) + ' 310L' + CX + ' 366L' + (CX + 17) + ' 310" fill="none" stroke="' + shade(base, -.3) + '" stroke-width="4"/>';
+    else if (kind === 'square') s += '<path d="M' + (CX - 26) + ' 312v24h52v-24q-26 8-52 0z" fill="url(#skinL' + uidCur + ')"/><path d="M' + (CX - 28) + ' 312v26h56v-26" fill="none" stroke="' + shade(base, -.3) + '" stroke-width="4"/>';
+    else if (kind === 'boat') s += '<path d="M' + (CX - 44) + ' 318q44 22 88 0q-44-6-88 0z" fill="url(#skinL' + uidCur + ')"/>';
+    else s += '<path d="M' + (CX - 17) + ' 310q17 14 34 0" fill="none" stroke="' + shade(base, -.28) + '" stroke-width="' + (knit ? 6 : 3.5) + '" stroke-linecap="round"/>';
+    return s;
+  }
+  function hood(id, fill, base) {
+    return cloth(id, 'M' + (CX - 56) + ' 330Q' + (CX - 60) + ' 296 ' + (CX - 30) + ' 292L' + (CX + 30) + ' 292Q' + (CX + 60) + ' 296 ' + (CX + 56) + ' 330Q' + CX + ' 352 ' + (CX - 56) + ' 330Z', fill, { base: base });
+  }
+
+  function neutralTop(id, light) {
+    var c = light ? '#f1ece4' : '#6d6862';
+    var d = topPath(52, WAIST + 6);
+    return { arms: { frac: .38, fill: c, opts: { base: c } }, body: cloth(id, d, c, { base: c }) + neck(id, 'crew', c, c) };
+  }
+
+  function draw(prod, size, col, o) {
+    o = o || {};
+    var id = 'f' + (++uid); uidCur = id;
+    var name = prod.name, t = prod.type, base = col.hex;
+    var fill = fillOf(id, col, prod);
+    var knit = has(name, ['毛衣', '針織', '毛織', '開衫', '毛線', '打底毛衣']);
+    var heather = !!col.heather;
+    var sheer = col.pattern === 'sheer';
+    var opt = { knit: knit, heather: heather, base: base, op: sheer ? .6 : null };
+    var tm = topM(size), bm = botM(size);
+    var bust = first(tm.bust), len = first(tm.length);
+    var hw = clamp((bust || 60) - 2, 50, 86);
+    var lowerLight = lum(base) < .62;
+    var svg = '', back = '', armsL = '', armsR = '', body = '', lower = '', front = '', foot = '', meas = '';
+    var sleeveFrac = has(name, ['短袖', 'T']) && !has(name, ['長袖']) ? .24 : has(name, ['中袖']) ? .55 : 1;
+    if (name.indexOf('T') >= 0 && has(name, ['長袖'])) sleeveFrac = 1;
+    var neckKind = has(name, ['高領', '中領', '立領']) ? 'high' : has(name, ['V領']) ? 'v' : has(name, ['方領']) ? 'square' : has(name, ['斜肩']) ? 'boat' : 'crew';
+    var shoeKind = 'boot', shoeCol = '#8a7a6c';
+    var topHem = null, botHem = null, legsDrawn = false;
+
+    function drawTopGarment(m, kind) {
+      var b = first(m.bust), L = first(m.length);
+      var h = clamp((b || 60) - 2, 50, 86);
+      var hem = SH + (L || 60) * KT;
+      topHem = hem;
+      var arms = { frac: sleeveFrac, fill: fill, opts: opt, cuff: knit && sleeveFrac === 1 };
+      var bd = '';
+      if (kind === 'hoodie' || has(name, ['帶帽'])) back += hood(id, fill, base);
+      if (kind === 'bralette') {
+        var d = 'M' + (CX - 48) + ' 344Q' + CX + ' 358 ' + (CX + 48) + ' 344L' + (CX + 50) + ' ' + hem + 'L' + (CX - 50) + ' ' + hem + 'Z';
+        bd += cloth(id, d, fill, opt);
+        bd += '<path d="M' + (CX - 40) + ' 346L' + (CX - 22) + ' 312M' + (CX + 40) + ' 346L' + (CX + 22) + ' 312" stroke="' + base + '" stroke-width="4"/>';
+        if (has(name, ['蕾絲'])) bd += '<path d="M' + (CX - 48) + ' 346Q' + CX + ' 360 ' + (CX + 48) + ' 346" fill="none" stroke="' + shade(base, .25) + '" stroke-width="5" stroke-dasharray="2 4" stroke-linecap="round"/>';
+        return { body: bd, arms: null };
+      }
+      var d = topPath(h, hem);
+      bd += cloth(id, d, fill, opt);
+      if (knit || kind === 'hoodie') bd += cloth(id, bandPath(h, hem, 14), fill, { knit: true, base: base });
+      bd += neck(id, kind === 'hoodie' && !has(name, ['帶帽']) && neckKind === 'crew' ? 'crew' : neckKind, fill, base, knit);
+      if (kind === 'hoodie' && has(name, ['帶帽', '衛衣'])) bd += '<path d="M' + (CX - 8) + ' 326v40M' + (CX + 8) + ' 326v36" stroke="' + shade(base, -.3) + '" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M' + (CX - 34) + ' ' + (hem - 56) + 'h68l8 34h-84z" fill="' + shade(base, -.08) + '" stroke="' + shade(base, -.3) + '" stroke-opacity=".4"/>';
+      if (has(name, ['繫帶'])) bd += '<path d="M' + (CX - 30) + ' ' + (WAIST + 4) + 'q30 8 60 0M' + (CX + 6) + ' ' + (WAIST + 8) + 'l-6 34M' + (CX + 6) + ' ' + (WAIST + 8) + 'l10 30" stroke="' + shade(base, -.25) + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      if (has(name, ['花邊', '蕾絲'])) bd += '<path d="M' + (CX - 20) + ' 312q20 14 40 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-dasharray="2 4" stroke-linecap="round"/>';
+      if (has(name, ['假兩件'])) bd += '<path d="M' + (CX - h + 4) + ' ' + (hem - 4) + 'h' + (2 * h - 8) + 'v10h-' + (2 * h - 8) + 'z" fill="#f4f1ea"/>';
+      if (has(name, ['流蘇'])) bd += '<path d="M' + (CX - h + 8) + ' ' + hem + 'v18' + Array(Math.floor(h / 6)).join('m12 -18v18') + '" stroke="' + base + '" stroke-width="3"/>';
+      if (has(name, ['撒擺'])) { bd = cloth(id, topPath(h, hem, { flare: h + 18 }), fill, opt) + neck(id, neckKind, fill, base, knit); }
+      return { body: bd, arms: arms };
+    }
+
+    function drawCoat(m, kind) {
+      var b = first(m.bust), L = first(m.length);
+      var h = clamp((b || 64) - 2, 54, 90);
+      var hem = SH + (L || 62) * KT;
+      topHem = hem;
+      var bd = '', innerC = lum(base) > .7 ? '#5d5852' : '#f1ece4';
+      // inner top visible through the opening
+      bd += '<path d="' + topPath(50, Math.min(hem, WAIST + 30)) + '" fill="' + innerC + '"/>';
+      bd += neck(id, 'crew', innerC, innerC);
+      var open = kind === 'vest' ? 16 : (has(name, ['拉鏈', '衛衣']) ? 0 : 12);
+      if (has(name, ['帶帽'])) back += hood(id, fill, base);
+      var sw = Math.min(h * .96, 68);
+      [-1, 1].forEach(function (side) {
+        var d = 'M' + (CX + side * 16) + ' 306Q' + (CX + side * 42) + ' 310 ' + (CX + side * sw) + ' 328L' + (CX + side * (h + 2)) + ' ' + (hem - 12) +
+          'Q' + (CX + side * h) + ' ' + hem + ' ' + (CX + side * (h - 12)) + ' ' + hem + 'L' + (CX + side * (open ? -2 + open * .2 : 0)) + ' ' + hem +
+          'L' + (CX + side * (open ? 2 : 0)) + ' 360Z';
+        bd += cloth(id, d, fill, { knit: knit, heather: heather, base: base });
+      });
+      if (has(name, ['西裝', '翻領', '大衣']) && !has(name, ['帶帽', '羽絨'])) {
+        [-1, 1].forEach(function (side) {
+          var big = has(name, ['翻領']) ? 1.5 : 1;
+          bd += cloth(id, 'M' + (CX + side * 16) + ' 306L' + (CX + side * 42 * big) + ' 326L' + (CX + side * 20 * big) + ' 350L' + (CX + side * 2) + ' 392Z', fill, { base: base });
+        });
+      }
+      if (has(name, ['羽絨'])) for (var y = 350; y < hem - 10; y += 26) bd += '<path d="M' + (CX - h + 2) + ' ' + y + 'Q' + CX + ' ' + (y + 6) + ' ' + (CX + h - 2) + ' ' + y + '" stroke="' + shade(base, -.35) + '" stroke-opacity=".55" stroke-width="2" fill="none"/>';
+      if (has(name, ['拉鏈'])) bd += '<path d="M' + CX + ' 312V' + hem + '" stroke="' + shade(base, -.45) + '" stroke-width="3" stroke-dasharray="2 2"/>';
+      if (has(name, ['開衫', '大衣', '外套']) && !has(name, ['拉鏈', '羽絨'])) for (var by = 380; by < Math.min(hem - 10, 560); by += 34) bd += '<circle cx="' + (CX - 10) + '" cy="' + by + '" r="3.6" fill="' + shade(base, -.4) + '"/>';
+      if (has(name, ['口袋', '大衣']) && hem > WAIST + 60) [-1, 1].forEach(function (side) { bd += '<path d="M' + (CX + side * 22) + ' ' + (WAIST + 24) + 'h' + side * (h - 34) + 'v40h' + (-side * (h - 34)) + 'z" fill="' + base + '" stroke="' + shade(base, -.35) + '" stroke-opacity=".6"/>' + '<path d="M' + (CX + side * 22) + ' ' + (WAIST + 24) + 'h' + side * (h - 34) + 'v40h' + (-side * (h - 34)) + 'z" fill="url(#sh' + id + ')"/>'; });
+      if (has(name, ['皮毛', '真毛'])) [-1, 1].forEach(function (side) { bd += '<path d="M' + (CX + side * 14) + ' 308L' + (CX + side * 3) + ' 362L' + (CX + side * 3) + ' ' + hem + '" stroke="' + shade(base, .35) + '" stroke-width="9" stroke-dasharray="1 6" stroke-linecap="round" fill="none"/>'; });
+      if (has(name, ['皮衣', '皮毛'])) bd += '<path d="M' + (CX - h + 14) + ' 350q8 60 4 130" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      if (has(name, ['抽繩'])) bd += '<path d="M' + (CX - h) + ' ' + (WAIST + 4) + 'q' + h + ' 10 ' + 2 * h + ' 0" stroke="' + shade(base, -.35) + '" stroke-width="3" fill="none"/>';
+      var arms = kind === 'vest' ? { frac: 1, fill: innerC, opts: { base: innerC } } : { frac: 1, fill: fill, opts: { knit: knit, heather: heather, base: base }, w: 38, cuff: knit };
+      if (has(name, ['毛線袖'])) arms.opts.knit = true;
+      if (kind === 'vest' && has(name, ['包包'])) front += '<path d="M' + (CX + 70) + ' 470h40l4 40h-48z" fill="' + base + '"/><path d="M' + (CX + 70) + ' 470h40l4 40h-48z" fill="url(#sh' + id + ')"/><path d="M' + (CX + 78) + ' 470q12-24 24 0" stroke="' + shade(base, -.3) + '" stroke-width="3" fill="none"/>';
+      return { body: bd, arms: arms };
+    }
+
+    function drawBottom(m, kind, f2, o2) {
+      f2 = f2 || fill; o2 = o2 || opt;
+      var w = first(m.waist), hp = first(m.hip), L = first(m.plen || m.slen);
+      var ww = clamp((w || 40) * .95, 34, 48), hh = clamp((hp || 60) * .62, 36, 50);
+      var s = '';
+      if (kind === 'skirt') {
+        var hem = WAIST + (L || 60) * KB;
+        botHem = hem;
+        var fl = hh + (has(name, ['A', '褶', '長裙']) ? 26 : 14);
+        var d = 'M' + (CX - ww) + ' ' + WAIST + 'L' + (CX + ww) + ' ' + WAIST + 'Q' + (CX + hh + 4) + ' ' + HIP + ' ' + (CX + fl) + ' ' + hem +
+          'Q' + CX + ' ' + (hem + 10) + ' ' + (CX - fl) + ' ' + hem + 'Q' + (CX - hh - 4) + ' ' + HIP + ' ' + (CX - ww) + ' ' + WAIST + 'Z';
+        s += cloth(id, d, f2, o2);
+        s += cloth(id, 'M' + (CX - ww) + ' ' + (WAIST - 4) + 'h' + 2 * ww + 'v12h-' + 2 * ww + 'z', f2, o2);
+        if (has(name, ['褶'])) for (var i = -3; i <= 3; i++) s += '<path d="M' + (CX + i * ww / 4) + ' ' + (WAIST + 10) + 'L' + (CX + i * fl / 3.6) + ' ' + (hem + 2) + '" stroke="' + shade(base, -.35) + '" stroke-opacity=".45" stroke-width="2"/>';
+        if (has(name, ['皮拼'])) s += '<path d="M' + (CX - hh) + ' ' + (WAIST + 50) + 'Q' + CX + ' ' + (WAIST + 58) + ' ' + (CX + hh) + ' ' + (WAIST + 50) + '" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none"/>';
+        if (has(name, ['西褲裙'])) s += '<path d="M' + CX + ' ' + (WAIST + 40) + 'V' + hem + '" stroke="' + shade(base, -.4) + '" stroke-width="2"/>';
+        return s;
+      }
+      var hem2 = Math.min(WAIST + (L || 100) * KB, ANKLE + 6);
+      botHem = hem2;
+      var wide = has(name, ['闊腿', '休閒', '黑長款']), flare = has(name, ['喇', '彎刀']), tight = has(name, ['豹紋']);
+      var out = wide ? hh + 10 : flare ? hh + 2 : tight ? 30 : hh - 6, inn = wide ? 2 : 5;
+      var knee = WAIST + (hem2 - WAIST) * .55;
+      [-1, 1].forEach(function (side) {
+        var d = 'M' + CX + ' ' + WAIST + 'L' + (CX + side * ww) + ' ' + WAIST + 'Q' + (CX + side * (hh + 2)) + ' ' + HIP + ' ' + (CX + side * hh) + ' ' + (HIP + 30);
+        if (flare) d += 'L' + (CX + side * (hh - 10)) + ' ' + knee + 'L' + (CX + side * out) + ' ' + hem2 + 'L' + (CX + side * inn) + ' ' + hem2 + 'L' + (CX + side * 6) + ' ' + knee;
+        else d += 'L' + (CX + side * out) + ' ' + hem2 + 'L' + (CX + side * inn) + ' ' + hem2;
+        d += 'L' + (CX + side * 2) + ' ' + CROTCH + 'L' + CX + ' ' + CROTCH + 'Z';
+        s += cloth(id, d, f2, o2);
+      });
+      s += cloth(id, 'M' + (CX - ww) + ' ' + (WAIST - 4) + 'h' + 2 * ww + 'v12h-' + 2 * ww + 'z', f2, o2);
+      if (has(name, ['牛仔', '喇', '彎刀', '卷邊'])) {
+        s += '<path d="M' + (CX - ww + 6) + ' ' + (WAIST + 12) + 'q12 18 26 14M' + (CX + ww - 6) + ' ' + (WAIST + 12) + 'q-12 18-26 14" stroke="#d9a35a" stroke-width="1.6" stroke-dasharray="3 2" fill="none"/>';
+        s += '<path d="M' + CX + ' ' + (WAIST + 8) + 'V' + (CROTCH - 6) + '" stroke="#d9a35a" stroke-width="1.6" stroke-dasharray="3 2"/>';
+      }
+      if (has(name, ['卷邊'])) [-1, 1].forEach(function (side) { s += '<rect x="' + (CX + (side < 0 ? -out : inn)) + '" y="' + (hem2 - 12) + '" width="' + (out - inn) + '" height="12" fill="' + shade(base, .15) + '"/>'; });
+      if (has(name, ['西褲'])) [-1, 1].forEach(function (side) { s += '<path d="M' + (CX + side * (hh / 2 + 2)) + ' ' + (WAIST + 10) + 'L' + (CX + side * ((out + inn) / 2)) + ' ' + hem2 + '" stroke="' + shade(base, .25) + '" stroke-opacity=".6" stroke-width="2"/>'; });
+      if (kind === 'shorts' && has(name, ['花邊'])) s += '<path d="M' + (CX - out) + ' ' + hem2 + 'h' + (2 * out) + '" stroke="' + shade(base, .3) + '" stroke-width="6" stroke-dasharray="3 3" stroke-linecap="round"/>';
+      return s;
+    }
+
+    var top = null, bot = '';
+    if (t === 'top' || t === 'hoodie' || t === 'bralette') top = drawTopGarment(tm, t);
+    else if (t === 'coat' || t === 'vest') top = drawCoat(tm, t);
+    else if (t === 'dress') {
+      var L = first(tm.length) || 110, hem = SH + L * KT; topHem = hem;
+      var d = topPath(hw, hem, { waisted: true, flare: hw + 30 });
+      top = { body: cloth(id, d, fill, opt) + neck(id, 'crew', fill, base) + '<path d="M' + (CX - 30) + ' ' + WAIST + 'q30 10 60 0" stroke="' + shade(base, -.3) + '" stroke-width="3" fill="none"/><circle cx="' + (CX + 4) + '" cy="' + (WAIST + 4) + '" r="7" fill="' + shade(base, -.15) + '"/>', arms: { frac: 1, fill: fill, opts: opt } };
+    } else if (t === 'set' || t === 'pajama' || t === 'set_outer') {
+      var parts = size ? size.parts : [];
+      var pt = {}, pb = {};
+      parts.forEach(function (p) { if (p.m.bust && !pt.bust && p.part !== '內搭') pt = p.m; if ((p.m.plen) && !pb.plen) pb = p.m; });
+      if (t === 'set_outer') {
+        var inner = partOf(size, '內搭');
+        var ti = drawTopGarment(inner, 'top');
+        var to = drawCoat(partOf(size, '外搭'), 'coat');
+        top = { body: ti.body + to.body, arms: to.arms };
+      } else {
+        top = drawTopGarment(pt, 'top');
+        if (t === 'pajama') top.body += '<path d="M' + (CX - 16) + ' 308L' + (CX - 30) + ' 340L' + CX + ' 330L' + (CX + 30) + ' 340L' + (CX + 16) + ' 308" fill="' + fill + '" stroke="' + shade(base, -.3) + '" stroke-width="2"/>';
+        bot = drawBottom(pb.plen ? pb : { waist: '40', hip: '62', plen: '100' }, 'pants');
+      }
+    }
+    if (t === 'skirt' || t === 'pants' || t === 'shorts') {
+      bot = drawBottom(bm, t === 'skirt' ? 'skirt' : t);
+      top = neutralTop(id, lum(base) < .7);
+      top = { body: top.body, arms: top.arms };
+    }
+    if (t === 'tights' || t === 'shoes' || t === 'briefs') {
+      var nt = { arms: { frac: 1, fill: '#efe8de', opts: { knit: true, base: '#efe8de' } } };
+      nt.body = cloth(id, topPath(64, SH + 84 * KT), '#efe8de', { knit: true, base: '#efe8de' }) + cloth(id, bandPath(64, SH + 84 * KT, 14), '#efe8de', { knit: true, base: '#efe8de' }) + neck(id, 'high', '#efe8de', '#efe8de');
+      if (t === 'shoes') { nt.body = cloth(id, topPath(58, SH + 62 * KT), '#efe8de', { knit: true, base: '#efe8de' }) + neck(id, 'crew', '#efe8de', '#efe8de', true); bot = drawBottom({ waist: '42', hip: '66', plen: '88' }, 'pants', '#bdb4a8', { base: '#bdb4a8' }); }
+      top = nt;
+    }
+
+    // legs, lower neutral, shoes
+    var tightsLeg = null;
+    if (t === 'tights') { tightsLeg = sheer || col.name.indexOf('膚') >= 0 ? col.hex : fill; }
+    var needNeutralBottom = !bot && topHem !== null && topHem < CROTCH + 14 && t !== 'tights';
+    if (needNeutralBottom) {
+      var nc = lum(base) < .55 ? '#d9d2c7' : '#5a5450';
+      bot = drawBottom({ waist: '40', hip: '62', plen: '100' }, 'pants', nc, { base: nc });
+    }
+    var legSvg = legs(id, tightsLeg, { op: t === 'tights' && (sheer || col.name.indexOf('膚') >= 0) ? .55 : null });
+    if (t === 'tights') shoeKind = prod.name.indexOf('踩腳') >= 0 ? 'boot' : 'foot', shoeCol = prod.name.indexOf('踩腳') >= 0 ? '#8a7a6c' : (sheer ? shade(col.hex, .1) : col.hex);
+    if (t === 'shoes') { shoeCol = col.hex; shoeKind = has(name, ['真毛']) ? 'fur' : has(name, ['拖']) ? 'slide' : 'boot'; }
+
+    var W = 400, H = 740;
+    svg += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + prod.code + ' ' + name + ' ' + col.name + '"><defs>' + defs(id, col, prod) + '</defs>';
+    svg += '<ellipse cx="200" cy="' + (FLOOR + 6) + '" rx="96" ry="14" fill="url(#flr' + id + ')"/>';
+    svg += '<g filter="url(#ds' + id + ')">';
+    svg += headBack(id) + back;
+    svg += legSvg + shoes(id, shoeKind, shoeCol) + bot;
+    svg += arm(id, -1, top && top.arms) + arm(id, 1, top && top.arms);
+    svg += (top ? top.body : '') + front;
+    svg += head(id);
+    svg += '</g>';
+    if (t === 'briefs') {
+      svg = svg.replace('</g>', '</g><g transform="translate(250 560)"><rect x="-6" y="-6" width="132" height="118" rx="16" fill="#fff" fill-opacity=".85"/>' +
+        '<path d="M0 10h120l-6 26q-30 8-40 52h-28q-10-44-40-52z" fill="' + fill + '"/><path d="M0 10h120l-6 26q-30 8-40 52h-28q-10-44-40-52z" fill="url(#sh' + id + ')"/><path d="M0 10h120" stroke="#fff" stroke-width="4" stroke-opacity=".6"/></g>');
+    }
+    if (t === 'shoes') {
+      svg += '<g transform="translate(300 610) scale(2)"><rect x="-44" y="-36" width="88" height="48" rx="10" fill="#fff" fill-opacity=".9"/>' +
+        '<g transform="translate(' + (-CX) + ' ' + (-(FLOOR - 4)) + ')">' + shoes(id, shoeKind, shoeCol) + '</g></g>';
+    }
+    if (o.measure !== false && size) svg += measure(size, prod, topHem, botHem, hw);
+    svg += '</svg>';
+    return svg;
+  }
+
+  function pill(x, y, text, anchor) {
+    var w = text.length * 13 + 18;
+    var x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+    return '<rect x="' + x0 + '" y="' + (y - 15) + '" width="' + w + '" height="26" rx="13" fill="#fff" fill-opacity=".92"/><text x="' + (x0 + w / 2) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="14" fill="#3d3631" font-weight="600">' + text + '</text>';
+  }
+  function arrowH(x1, x2, y) {
+    return '<path d="M' + x1 + ' ' + y + 'H' + x2 + '" stroke="#fff" stroke-width="2.4"/><path d="M' + (x1 + 9) + ' ' + (y - 5) + 'L' + x1 + ' ' + y + 'L' + (x1 + 9) + ' ' + (y + 5) + 'M' + (x2 - 9) + ' ' + (y - 5) + 'L' + x2 + ' ' + y + 'L' + (x2 - 9) + ' ' + (y + 5) + '" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  }
+  function arrowV(x, y1, y2) {
+    return '<path d="M' + x + ' ' + y1 + 'V' + y2 + '" stroke="#fff" stroke-width="2.4"/><path d="M' + (x - 5) + ' ' + (y1 + 9) + 'L' + x + ' ' + y1 + 'L' + (x + 5) + ' ' + (y1 + 9) + 'M' + (x - 5) + ' ' + (y2 - 9) + 'L' + x + ' ' + y2 + 'L' + (x + 5) + ' ' + (y2 - 9) + '" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  }
+  function guide(y, x1, x2) { return '<path d="M' + x1 + ' ' + y + 'H' + x2 + '" stroke="#fff" stroke-width="1.2" stroke-opacity=".9"/>'; }
+
+  function measure(size, prod, topHem, botHem, hw) {
+    var s = '<g class="meas">', tm = topM(size), bm = botM(size);
+    var t = prod.type;
+    if (topHem && tm.length && t !== 'briefs') {
+      s += guide(SH + 2, 28, CX - 20) + guide(topHem, 28, CX - hw + 10) + arrowV(40, SH + 2, topHem);
+      s += pill(8, (SH + topHem) / 2, '衣長 ' + tm.length, 'start');
+    }
+    if (tm.bust && t !== 'briefs') {
+      var y = 392;
+      s += arrowH(CX - hw + 8, CX + hw - 8, y) + pill(CX, y + 24, '胸寬 ' + tm.bust, 'middle');
+    }
+    if (botHem && (bm.plen || bm.slen) && t !== 'set_outer') {
+      var lbl = bm.slen ? '裙長 ' + bm.slen : '褲長 ' + bm.plen;
+      s += guide(WAIST - 4, CX + 30, 372) + guide(botHem, CX + 40, 372) + arrowV(360, WAIST - 4, botHem);
+      s += pill(392, (WAIST + botHem) / 2 + 40, lbl, 'end');
+    }
+    if (bm.waist && t !== 'set_outer' && t !== 'set' && t !== 'pajama') {
+      s += arrowH(CX - 40, CX + 40, WAIST + 2) + pill(CX, WAIST - 20, '腰寬 ' + bm.waist, 'middle');
+    }
+    if (bm.hip && (t === 'skirt' || t === 'pants' || t === 'shorts')) {
+      s += arrowH(CX - 46, CX + 46, HIP + 6) + pill(CX, HIP + 30, '臀寬 ' + bm.hip, 'middle');
+    }
+    return s + '</g>';
+  }
+
+  /* ---------- fit logic ---------- */
+  function fitOne(v, spec, isLen) {
+    if (v == null || v === '' || !spec) return null;
+    var n = nums(spec); if (!n) return null;
+    v = Number(v);
+    if (isLen) { var dl = n[0] - v; return { k: Math.abs(dl) <= 3 ? 'ok' : dl > 0 ? 'long' : 'short', d: dl }; }
+    if (n.length > 1 && n[1] > n[0]) {
+      if (v < n[0] - 2) return { k: 'loose', d: n[0] - v };
+      if (v > n[n.length - 1]) return { k: 'tight', d: n[n.length - 1] - v };
+      return { k: 'ok', d: 0 };
+    }
+    var d = n[0] - v;
+    return { k: d < -2 ? 'tight' : d > 8 ? 'loose' : 'ok', d: d };
+  }
+  var FIELDS = { bust: '胸寬', waist: '腰寬', hip: '臀寬', length: '衣長', plen: '褲長', slen: '裙長', thigh: '大腿寬', arm: '臂寬' };
+  function judge(size, me) {
+    var res = [], bad = 0, meh = 0, any = false;
+    size.parts.forEach(function (p) {
+      ['bust', 'waist', 'hip', 'length', 'plen', 'slen'].forEach(function (k) {
+        var key = k === 'plen' || k === 'slen' ? 'blen' : k;
+        var r = fitOne(me[key], p.m[k], k === 'length' || k === 'plen' || k === 'slen');
+        if (!r) return;
+        any = true;
+        if (r.k === 'tight') bad++; else if (r.k === 'loose') meh++;
+        res.push({ part: p.part, f: k, r: r });
+      });
+    });
+    return { any: any, bad: bad, meh: meh, list: res };
+  }
+  function recommend(prod, me) {
+    var best = null;
+    prod.sizes.forEach(function (s, i) {
+      if (!s.parts.length) return;
+      var j = judge(s, me); if (!j.any) return;
+      var score = j.bad * 10 + j.meh * 3;
+      if (!best || score < best.score) best = { i: i, score: score, j: j };
+    });
+    return best;
+  }
+  return { draw: draw, judge: judge, recommend: recommend, FIELDS: FIELDS, nums: nums, lum: lum };
+})();
+
+
+var KEY='sizeMe.v1';
+function loadMe(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function saveMe(m){try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}}
+var me=loadMe(), grp='all', q='', only=false;
+var GROUPS=[['all','全部'],['top','上衣'],['coat','外套'],['dress','洋裝'],['skirt','裙子'],['pants','褲子'],['set','套裝'],['home','睡衣'],['inner','貼身・襪'],['shoes','鞋子']];
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+document.getElementById('chips').innerHTML=GROUPS.filter(function(g){return g[0]==='all'||ALL.some(function(p){return p.group===g[0]})}).map(function(g){
+  var n=g[0]==='all'?ALL.length:ALL.filter(function(p){return p.group===g[0]}).length;
+  return '<button class="pill" data-g="'+g[0]+'" aria-pressed="'+(g[0]===grp)+'">'+g[1]+' '+n+'</button>'}).join('');
+var inputs=document.getElementById('inputs');
+[['bust','胸寬'],['waist','腰寬'],['hip','臀寬']].forEach(function(f){inputs.innerHTML+='<label>'+f[1]+' (cm)<input type="number" inputmode="decimal" step="0.5" data-k="'+f[0]+'" value="'+(me[f[0]]||'')+'"></label>'});
+function recOf(p){if(/shoes|tights|briefs/.test(p.type))return null;var r=FIG.recommend(p,me);return r;}
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;var p=ALL[+el.dataset.i];
+  var si=0;for(var i=0;i<p.sizes.length;i++){if(p.sizes[i].parts.length){si=i;break}}
+  el.innerHTML=FIG.draw(p,p.sizes[si],p.colors[0],{measure:false});io.unobserve(el);}})},{rootMargin:'300px'}):null;
+function render(){
+  var ql=q.trim().toLowerCase(), html='', shown=0, hasMe=me.bust||me.waist||me.hip;
+  ALL.forEach(function(p,i){
+    if(grp!=='all'&&p.group!==grp)return;
+    if(ql&&(p.code+' '+p.name).toLowerCase().indexOf(ql)<0)return;
+    var r=hasMe?recOf(p):null, badge='';
+    if(hasMe&&r){badge=r.score===0?'<span class="recb t-ok">建議 '+esc(p.sizes[r.i].label)+'</span>':r.j.bad?'<span class="recb t-tight">可能偏緊</span>':'<span class="recb t-loose">'+esc(p.sizes[r.i].label)+' 較寬鬆</span>';}
+    if(only&&hasMe&&!(r&&r.score===0))return;
+    shown++;
+    var link='nov/'+p.file+'.html'+(r&&r.score===0?'#s='+(r.i+1)+'&c=1':'');
+    html+='<a class="card" href="'+link+'"><div class="fig" data-i="'+i+'"></div><div class="b"><div class="c">'+esc(p.code)+'</div><div class="n">'+esc(p.name)+'</div>'+
+      '<div class="dots">'+p.colors.map(function(c){return '<i title="'+esc(c.name)+'" style="background:'+c.hex+'"></i>'}).join('')+'</div>'+
+      '<div class="szs">'+p.sizes.map(function(s){return esc(s.label)}).join(' · ')+'</div>'+badge+'</div></a>';
+  });
+  var box=document.getElementById('cards');box.innerHTML=html||'<div class="empty">找不到符合的商品</div>';
+  document.getElementById('count').textContent=shown;
+  box.querySelectorAll('.fig').forEach(function(el){if(io)io.observe(el);else{var p=ALL[+el.dataset.i];el.innerHTML=FIG.draw(p,p.sizes[0],p.colors[0],{measure:false});}});
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;grp=b.dataset.g;
+  document.querySelectorAll('[data-g]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});render();});
+document.getElementById('q').addEventListener('input',function(e){q=e.target.value;render();});
+document.getElementById('only').addEventListener('change',function(e){only=e.target.checked;render();});
+inputs.addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;if(e.target.value==='')delete me[k];else me[k]=+e.target.value;saveMe(me);render();});
+render();
+</script></body></html>
