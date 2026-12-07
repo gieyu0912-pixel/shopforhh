@@ -62,7 +62,7 @@ td.na{color:#bbb}
   <h1>卷邊牛仔</h1>
   <div class="sec"><h2>顏色</h2><div class="row" id="colors"></div></div>
   <div class="sec"><h2>尺碼</h2><div class="row" id="sizes"></div>
-   <div class='missing'>32、40 尺寸待補，可私訊詢問</div></div>
+   </div>
   <div class="sec"><h2>尺寸表（平量，cm）</h2><div id="tbl"></div>
    <div class="note">平放量測、單位 cm；「57–90」表示布料可彈性拉伸的範圍。手工量測誤差約 1–3 cm。</div></div>
   <div class="sec" id="mebox"><h2>幫我挑尺碼</h2><div class="me">
@@ -71,7 +71,7 @@ td.na{color:#bbb}
    <div class="rec" id="rec"></div></div></div>
  </div>
 </div>
-<script>var PROD={"deco": null, "file": "6165-1", "code": "6165-1", "name": "卷邊牛仔", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "32", "parts": []}, {"label": "34", "parts": [{"part": null, "m": {"waist": "41–49", "hip": "54.5–63", "plen": "92", "thigh": "28.5–33"}}]}, {"label": "36", "parts": [{"part": null, "m": {"waist": "42.5–51", "hip": "55.5–66", "plen": "93", "thigh": "29.5–35"}}]}, {"label": "38", "parts": [{"part": null, "m": {"waist": "43.5–52", "hip": "56.5–68", "plen": "94", "thigh": "30–36"}}]}, {"label": "40", "parts": []}], "missing": ["32", "40"], "group": "pants"};
+<script>var PROD={"deco": null, "file": "6165-1", "code": "6165-1", "name": "卷邊牛仔", "type": "pants", "colors": [{"name": "藍", "hex": "#4f79b0", "heather": false, "pattern": null}], "sizes": [{"label": "32", "parts": [{"part": null, "m": {"waist": "40.5–48", "hip": "53.5–61", "plen": "91", "thigh": "27.5–32"}}]}, {"label": "34", "parts": [{"part": null, "m": {"waist": "41–49", "hip": "54.5–63", "plen": "92", "thigh": "28.5–33"}}]}, {"label": "36", "parts": [{"part": null, "m": {"waist": "42.5–51", "hip": "55.5–66", "plen": "93", "thigh": "29.5–35"}}]}, {"label": "38", "parts": [{"part": null, "m": {"waist": "43.5–52", "hip": "56.5–68", "plen": "94", "thigh": "30–36"}}]}, {"label": "40", "parts": [{"part": null, "m": {"waist": "44.5–53", "hip": "57.5–70", "plen": "95", "thigh": "30.5–37"}}]}], "missing": [], "group": "pants"};
 /* Figure engine: draws a soft 3D chibi model wearing the garment, in the chosen colour. */
 var FIG = (function () {
   var CX = 200, SH = 318, WAIST = 432, HIP = 472, CROTCH = 506, ANKLE = 688, FLOOR = 706;
@@ -132,7 +132,8 @@ var FIG = (function () {
     var p = col.pattern, deco = prod.deco;
     if (p === 'stripe' || deco === '條紋') {
       var s2 = p === 'stripe' ? '#f4f1ea' : (lum(c) > .6 ? shade(c, -.45) : '#f4f1ea');
-      d += '<pattern id="pt' + id + '" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="' + c + '"/><rect y="6" width="12" height="6" fill="' + s2 + '"/></pattern>';
+      if (prod.type === 'pants') d += '<pattern id="pt' + id + '" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="' + c + '"/><rect x="4" width="1.4" height="9" fill="' + s2 + '"/></pattern>';
+      else d += '<pattern id="pt' + id + '" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="' + c + '"/><rect y="6" width="12" height="6" fill="' + s2 + '"/></pattern>';
     } else if (deco === '豹紋') {
       var k = shade(c, -.55), k2 = shade(c, .25);
       d += '<pattern id="pt' + id + '" width="26" height="22" patternUnits="userSpaceOnUse"><rect width="26" height="22" fill="' + c + '"/>' +
@@ -378,7 +379,7 @@ var FIG = (function () {
       if (kind === 'skirt') {
         var hem = WAIST + (L || 60) * KB;
         botHem = hem;
-        var fl = hh + (has(name, ['A', '褶', '長裙']) ? 26 : 14);
+        var fl = hh + (has(name, ['A', '褶', '長裙', '魚尾']) ? 26 : 14);
         var d = 'M' + (CX - ww) + ' ' + WAIST + 'L' + (CX + ww) + ' ' + WAIST + 'Q' + (CX + hh + 4) + ' ' + HIP + ' ' + (CX + fl) + ' ' + hem +
           'Q' + CX + ' ' + (hem + 10) + ' ' + (CX - fl) + ' ' + hem + 'Q' + (CX - hh - 4) + ' ' + HIP + ' ' + (CX - ww) + ' ' + WAIST + 'Z';
         s += cloth(id, d, f2, o2);

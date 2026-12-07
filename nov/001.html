@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>001 西褲裙｜尺寸對照</title>
+<title>001 日雜同款魚尾西裝裙｜尺寸對照</title>
 <style>
 :root{--bg:#efe9e3;--bg2:#f7f4f0;--ink:#3b3430;--mute:#8a7f77;--line:#e2d9d0;--acc:#8a6a52;--ok:#4f8a5b;--warn:#c0833a;--bad:#b9524a;--card:#fffdfb}
 *{box-sizing:border-box}html,body{margin:0}
@@ -59,7 +59,7 @@ td.na{color:#bbb}
  <div class="stage"><div class="badge" id="badge"></div><div id="fig" style="height:100%;width:100%;display:flex;justify-content:center"></div></div>
  <div class="panel">
   <div class="code">款號 001</div>
-  <h1>西褲裙</h1>
+  <h1>日雜同款魚尾西裝裙</h1>
   <div class="sec"><h2>顏色</h2><div class="row" id="colors"></div></div>
   <div class="sec"><h2>尺碼</h2><div class="row" id="sizes"></div>
    </div>
@@ -71,7 +71,7 @@ td.na{color:#bbb}
    <div class="rec" id="rec"></div></div></div>
  </div>
 </div>
-<script>var PROD={"deco": null, "file": "001", "code": "001", "name": "西褲裙", "type": "skirt", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "37–45", "hip": "47–54", "slen": "89"}}]}], "missing": [], "group": "skirt"};
+<script>var PROD={"deco": null, "file": "001", "code": "001", "name": "日雜同款魚尾西裝裙", "type": "skirt", "colors": [{"name": "黑", "hex": "#2b2a2a", "heather": false, "pattern": null}], "sizes": [{"label": "1碼", "parts": [{"part": null, "m": {"waist": "37–45", "hip": "47–54", "slen": "89"}}]}, {"label": "2碼", "parts": [{"part": null, "m": {"waist": "40–48", "hip": "50–57", "slen": "90"}}]}, {"label": "3碼", "parts": [{"part": null, "m": {"waist": "43–51", "hip": "53–60", "slen": "91"}}]}], "missing": [], "group": "skirt"};
 /* Figure engine: draws a soft 3D chibi model wearing the garment, in the chosen colour. */
 var FIG = (function () {
   var CX = 200, SH = 318, WAIST = 432, HIP = 472, CROTCH = 506, ANKLE = 688, FLOOR = 706;
@@ -132,7 +132,8 @@ var FIG = (function () {
     var p = col.pattern, deco = prod.deco;
     if (p === 'stripe' || deco === '條紋') {
       var s2 = p === 'stripe' ? '#f4f1ea' : (lum(c) > .6 ? shade(c, -.45) : '#f4f1ea');
-      d += '<pattern id="pt' + id + '" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="' + c + '"/><rect y="6" width="12" height="6" fill="' + s2 + '"/></pattern>';
+      if (prod.type === 'pants') d += '<pattern id="pt' + id + '" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="' + c + '"/><rect x="4" width="1.4" height="9" fill="' + s2 + '"/></pattern>';
+      else d += '<pattern id="pt' + id + '" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="' + c + '"/><rect y="6" width="12" height="6" fill="' + s2 + '"/></pattern>';
     } else if (deco === '豹紋') {
       var k = shade(c, -.55), k2 = shade(c, .25);
       d += '<pattern id="pt' + id + '" width="26" height="22" patternUnits="userSpaceOnUse"><rect width="26" height="22" fill="' + c + '"/>' +
@@ -378,7 +379,7 @@ var FIG = (function () {
       if (kind === 'skirt') {
         var hem = WAIST + (L || 60) * KB;
         botHem = hem;
-        var fl = hh + (has(name, ['A', '褶', '長裙']) ? 26 : 14);
+        var fl = hh + (has(name, ['A', '褶', '長裙', '魚尾']) ? 26 : 14);
         var d = 'M' + (CX - ww) + ' ' + WAIST + 'L' + (CX + ww) + ' ' + WAIST + 'Q' + (CX + hh + 4) + ' ' + HIP + ' ' + (CX + fl) + ' ' + hem +
           'Q' + CX + ' ' + (hem + 10) + ' ' + (CX - fl) + ' ' + hem + 'Q' + (CX - hh - 4) + ' ' + HIP + ' ' + (CX - ww) + ' ' + WAIST + 'Z';
         s += cloth(id, d, f2, o2);
